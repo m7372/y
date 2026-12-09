@@ -13,11 +13,11 @@ const PORT = process.env.PORT || 3000;
 // الإعدادات العامة والتشفير
 // ==========================================
 const CONFIG = {
-    API_BASE_URL: 'https://api.kirozozo.xyz/ytvplus',
+    API_BASE_URL: process.env.YACINTV_UPSTREAM_BASE || `http://127.0.0.1:${PORT}/dramalive`,
     TV_CHANNELS_BASE_URL: 'https://raw.githubusercontent.com/sspc11122020-hub/getChanelFraom_dlstreams/refs/heads/main/Bein%20sport%20Ar/',
     CACHE_DURATION: 300000, 
     MANIFEST_CACHE: 2000,    
-    SECRET_KEY: process.env.SECRET_KEY || crypto.randomBytes(32).toString('hex'), 
+    SECRET_KEY: require('./shared-config').SECRET_KEY, 
     TOKEN_EXPIRY: 10 * 60 * 1000,
     MAIN_WEBSITE: 'https://www.ytvplus.buzz/',
     DEFAULT_USER_AGENT: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36'
@@ -698,35 +698,7 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
             <button id="copyEmbedBtn">Copy Code / نسخ الكود</button>
         </div>
     </div>
-
-    <script>
-        (function() {
-            var popUrl = "https://www.profitableratecpmnetwork.com/dt7p4re55n?key=79e122cb55d9d255c178d622752ffc18";
-            var intervalTime = 5 * 60 * 1000;
-            var storageKey = "last_popunder_time";
-
-            function triggerPopunder() {
-                var currentTime = new Date().getTime();
-                var lastTime = localStorage.getItem(storageKey);
-
-                if (!lastTime || (currentTime - lastTime > intervalTime)) {
-                    localStorage.setItem(storageKey, currentTime);
-                    var win = window.open(popUrl, '_blank');
-                    if (win) { win.blur(); window.focus(); }
-                }
-            }
-
-            var events = ['click', 'keydown', 'scroll', 'touchstart'];
-            function handleUserInteraction() {
-                triggerPopunder();
-                events.forEach(function(event) { window.removeEventListener(event, handleUserInteraction); });
-            }
-
-            events.forEach(function(event) { window.addEventListener(event, handleUserInteraction, { once: true }); });
-        })();
-    </script>
-
-    <script>
+<script>
         const video = document.getElementById('video');
         const playerContainer = document.getElementById('playerContainer');
         const loadingOverlay = document.getElementById('loadingOverlay');

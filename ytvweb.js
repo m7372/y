@@ -48,11 +48,11 @@ setInterval(() => {
 // الإعدادات العامة 
 // ==========================================
 const CONFIG = {
-    API_BASE_URL: 'https://ideal-spirit-production-4eeb.up.railway.app/yacintv',
+    API_BASE_URL: process.env.YTVWEB_UPSTREAM_BASE || `http://127.0.0.1:${PORT}/dramalive`,
     TV_CHANNELS_BASE_URL: 'https://raw.githubusercontent.com/sspc11122020-hub/getChanelFraom_dlstreams/refs/heads/main/Bein%20sport%20Ar/',
     CACHE_DURATION: 300000, 
     MANIFEST_CACHE: 2000,    
-    SECRET_KEY: crypto.randomBytes(32).toString('hex'), 
+    SECRET_KEY: require('./shared-config').SECRET_KEY, 
     TOKEN_EXPIRY: 10 * 60 * 1000,
     MAIN_WEBSITE: 'https://www.kirozozo.xyz/',
     REQUEST_TIMEOUT: 8000,
@@ -459,7 +459,6 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>${matchTitle}</title>
-    <script src="https://pl31177179.profitableratecpmnetwork.com/5c/00/0c/5c000c9ae2f77f6a72a8b3b742da67e9.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
@@ -937,7 +936,6 @@ function generateOfflineUI(reasonMsg) {
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>البث غير متوفر</title>
-    <script src="https://pl31177179.profitableratecpmnetwork.com/5c/00/0c/5c000c9ae2f77f6a72a8b3b742da67e9.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         body { 

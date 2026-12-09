@@ -4,7 +4,7 @@
   "private": true,
   "description": "Unified API gateway for all supplied Alameeere source modules",
   "main": "start.js",
-  "scripts": { "start": "node start.js" },
+  "scripts": { "start": "node start.js", "dev": "node --watch start.js" },
   "engines": { "node": ">=20" },
   "dependencies": {
     "axios": "^1.7.9",

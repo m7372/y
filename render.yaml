@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: alameeere-unified-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SHAM_SERVER_URL
+        value: http://orien.live
+      - key: SHAM_USERNAME
+        sync: false
+      - key: SHAM_PASSWORD
+        sync: false
+      - key: XTREAM_USERNAME
+        sync: false
+      - key: XTREAM_PASSWORD
+        sync: false

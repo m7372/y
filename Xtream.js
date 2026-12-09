@@ -8,16 +8,18 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', true);
 const PORT = process.env.PORT || 3000;
+const XTREAM_USERNAME = process.env.XTREAM_USERNAME || '2026';
+const XTREAM_PASSWORD = process.env.XTREAM_PASSWORD || '2026';
 
 // ==========================================
 // الإعدادات العامة والتشفير
 // ==========================================
 const CONFIG = {
-    API_BASE_URL: 'https://ideal-spirit-production-4eeb.up.railway.app/yacintv',
+    API_BASE_URL: process.env.XTREAM_UPSTREAM_BASE || `http://127.0.0.1:${PORT}/dramalive`,
     TV_CHANNELS_BASE_URL: 'https://raw.githubusercontent.com/sspc11122020-hub/getChanelFraom_dlstreams/refs/heads/main/Bein%20sport%20Ar/',
     CACHE_DURATION: 300000, 
     MANIFEST_CACHE: 2000,    
-    SECRET_KEY: process.env.SECRET_KEY || crypto.randomBytes(32).toString('hex'), 
+    SECRET_KEY: require('./shared-config').SECRET_KEY, 
     MAIN_WEBSITE: 'https://www.ytvplus.buzz/',
     DEFAULT_USER_AGENT: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36'
 };
@@ -261,14 +263,14 @@ app.get('/s/:encodedUrl/segment.ts', async (req, res) => {
 app.get('/player_api.php', async (req, res) => {
     const { username, password, action } = req.query;
 
-    if (username !== '2026' || password !== '2026') {
+    if (username !== XTREAM_USERNAME || password !== XTREAM_PASSWORD) {
         return res.json({ user_info: { auth: 0, status: "Incorrect details" } });
     }
 
     if (!action) {
         return res.json({
             user_info: {
-                username: "2026", password: "2026", message: "Welcome",
+                username: XTREAM_USERNAME, password: XTREAM_PASSWORD, message: "Welcome",
                 auth: 1, status: "Active", exp_date: "1999999999", is_trial: "0",
                 active_cons: "0", created_at: "1600000000", max_connections: "100",
                 allowed_output_formats: ["m3u8", "ts"]
@@ -325,7 +327,7 @@ app.get('/:username/:password/:filename', async (req, res, next) => {
     }
 
     // التحقق من اليوزر والباسورد
-    if (username !== '2026' || password !== '2026') {
+    if (username !== XTREAM_USERNAME || password !== XTREAM_PASSWORD) {
         return res.status(401).send('Unauthorized');
     }
 
