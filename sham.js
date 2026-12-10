@@ -17,13 +17,22 @@ const PASSWORD = process.env.SHAM_PASSWORD || '';
 // إعداد الكاش (التخزين المؤقت): يحفظ البيانات لمدة 12 ساعة (43200 ثانية)
 const cache = new NodeCache({ stdTTL: 43200 });
 
+// رسالة واضحة بدلاً من نتائج فارغة عندما لا تكون بيانات الاشتراك مضبوطة
+app.use((req, res, next) => {
+    if (!USERNAME || !PASSWORD) {
+        return res.status(503).json({ error: 'بيانات اشتراك Sham غير مضبوطة على الخادم. أضف SHAM_USERNAME و SHAM_PASSWORD في متغيرات البيئة.' });
+    }
+    next();
+});
+
 // دالة مساعدة لجلب البيانات من السيرفر أو من الكاش لتقليل الضغط
 async function fetchWithCache(cacheKey, url) {
     const cachedData = cache.get(cacheKey);
     if (cachedData) {
         return cachedData; // إرجاع البيانات المحفوظة فوراً
     }
-    const response = await axios.get(url);
+    const response = await axios.get(url, { timeout: 15000 });
+    if (response.data === '' || response.data == null) throw new Error('empty response');
     cache.set(cacheKey, response.data); // حفظ البيانات الجديدة في الكاش
     return response.data;
 }

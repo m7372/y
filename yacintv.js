@@ -105,7 +105,7 @@ function generateSecureToken(ip) {
 function verifySecureToken(token, ip) {
     try {
         const decoded = Buffer.from(token, 'base64').toString('utf8');
-        const [tokenIp, expires, signature] = decoded.split(':');
+        const parts = decoded.split(':'); const signature = parts.pop(); const expires = parts.pop(); const tokenIp = parts.join(':'); // يدعم عناوين IPv6
         if (Date.now() > parseInt(expires)) return false; 
         const expectedSignature = crypto.createHmac('sha256', CONFIG.SECRET_KEY).update(`${tokenIp}:${expires}`).digest('hex');
         return signature === expectedSignature && tokenIp === ip;
@@ -393,7 +393,7 @@ app.get('/api/matches', async (req, res) => {
     try {
         const response = await axios.get(`${CONFIG.API_BASE_URL}/mach`, { timeout: 5000 });
         const matches = response.data;
-        const hostUrl = `https://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
 
         const formattedMatches = matches.map(match => {
             let channelStr = match.id_live || match.channel || '';
@@ -418,7 +418,7 @@ app.get('/api/channels', async (req, res) => {
             return response.data;
         }, 60000);
 
-        const hostUrl = `https://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
         
         const formattedChannels = channels.map(ch => ({
             id: ch.id,
@@ -454,7 +454,7 @@ app.get('/play/:hash', async (req, res) => {
         const servers = await CacheEngine.getOrFetch(`servers_${realChannel}`, () => fetchChannelServers(realChannel), CONFIG.CACHE_DURATION);
         const userIp = getClientIp(req);
         const secureToken = generateSecureToken(userIp);
-        const hostUrl = `https://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
         
         res.send(generateUI(hash, servers, secureToken, matchInfo.title, hostUrl)); 
     } catch (error) {
@@ -483,7 +483,7 @@ app.get('/manifest/:hash/:serverIndex', async (req, res) => {
         const servers = await CacheEngine.getOrFetch(`servers_${realChannel}`, () => fetchChannelServers(realChannel), CONFIG.CACHE_DURATION);
         const serverInfo = servers[parseInt(serverIndex)];
         
-        const hostUrl = `https://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
         const manifestData = await CacheEngine.getOrFetch(cacheKey, () => fetchManifest(serverInfo, hostUrl), CONFIG.MANIFEST_CACHE);
 
         res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
@@ -716,7 +716,7 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
 
         setInterval(async () => {
             try {
-                const response = await fetch('/api/refresh-token');
+                const response = await fetch('${hostUrl}/api/refresh-token');
                 const data = await response.json();
                 if (data && data.token) {
                     currentToken = data.token;
@@ -811,7 +811,7 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
                 else item.classList.remove('active');
             });
 
-            const manifestUrl = '/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
+            const manifestUrl = '${hostUrl}/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
             if (hls) { hls.destroy(); hls = null; }
             
             if (Hls.isSupported()) {

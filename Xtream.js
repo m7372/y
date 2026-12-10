@@ -338,7 +338,7 @@ app.get('/:username/:password/:filename', async (req, res, next) => {
         const servers = await CacheEngine.getOrFetch(`servers_${streamId}`, () => fetchChannelServers(streamId), CONFIG.CACHE_DURATION);
         
         const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
-        const hostUrl = `${protocol}://${req.get('host')}`;
+        const hostUrl = `${protocol}://${req.get('host')}${req.baseUrl}`;
         
         let manifestData = null;
         let isWorking = false;

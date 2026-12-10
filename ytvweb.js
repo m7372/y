@@ -76,7 +76,7 @@ function generateSecureToken(ip) {
 function verifySecureToken(token, ip) {
     try {
         const decoded = Buffer.from(token, 'base64').toString('utf8');
-        const [tokenIp, expires, signature] = decoded.split(':');
+        const parts = decoded.split(':'); const signature = parts.pop(); const expires = parts.pop(); const tokenIp = parts.join(':'); // يدعم عناوين IPv6
         if (Date.now() > parseInt(expires)) return false; 
         const expectedSignature = crypto.createHmac('sha256', CONFIG.SECRET_KEY).update(`${tokenIp}:${expires}`).digest('hex');
         return signature === expectedSignature && tokenIp === ip;
@@ -302,7 +302,7 @@ app.get('/api/matches', async (req, res) => {
             timeout: CONFIG.REQUEST_TIMEOUT 
         });
         const matches = response.data;
-        const hostUrl = `${req.protocol}://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
 
         const formattedMatches = matches.map(match => {
             let channelStr = match.channel || match.id_live || '';
@@ -330,7 +330,7 @@ app.get('/api/channels', async (req, res) => {
             return response.data;
         }, 60000);
 
-        const hostUrl = `${req.protocol}://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
         
         const formattedChannels = channels.map(ch => ({
             id: ch.id,
@@ -384,7 +384,7 @@ app.get('/play/:hash', async (req, res) => {
         
         const userIp = getClientIp(req);
         const secureToken = generateSecureToken(userIp);
-        const hostUrl = `${req.protocol}://${req.get('host')}`;
+        const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
         
         res.send(generateUI(hash, servers, secureToken, matchInfo.title, hostUrl)); 
     } catch (error) {
@@ -673,12 +673,12 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
 
         setInterval(async () => {
             try {
-                const response = await fetch('/api/refresh-token');
+                const response = await fetch('${hostUrl}/api/refresh-token');
                 const data = await response.json();
                 if (data && data.token) {
                     currentToken = data.token;
                     if (hls) {
-                        const newManifestUrl = '/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
+                        const newManifestUrl = '${hostUrl}/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
                         hls.loadSource(newManifestUrl);
                     }
                 }
@@ -819,7 +819,7 @@ function generateUI(channelHash, servers, secureToken, matchTitle, hostUrl) {
                 else item.classList.remove('active');
             });
 
-            const manifestUrl = '/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
+            const manifestUrl = '${hostUrl}/manifest/' + channelHash + '/' + currentServerIndex + '?token=' + encodeURIComponent(currentToken);
             if (hls) { hls.destroy(); hls = null; }
             
             if (Hls.isSupported()) {
