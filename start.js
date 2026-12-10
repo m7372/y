@@ -3,6 +3,7 @@ const cors = require('cors');
 const compression = require('compression');
 const path = require('path');
 
+const SELF_URL = (process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', true);
@@ -29,6 +30,7 @@ for (const [prefix, file] of modules) {
 app.get('/health', (req, res) => res.json({
   status: 'ok',
   service: 'Alameeere Unified API',
+  keepAlive: Boolean(SELF_URL),
   modules: modules.map(([prefix]) => prefix)
 }));
 
@@ -51,5 +53,11 @@ app.get('/api', (req, res) => res.json({
 app.use(express.static(path.join(__dirname, 'docs')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'docs', 'index.html')));
 
+// إبقاء الخادم مستيقظاً: خطة Render المجانية تنوّم الخادم بعد 15 دقيقة بدون زيارات،
+// وأول طلب بعدها يتأخر 30-60 ثانية. نرسل طلباً لأنفسنا كل 10 دقائق لمنع النوم.
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Alameeere Unified API running on ${PORT}`));
+
+if (SELF_URL) {
+  setInterval(() => { fetch(SELF_URL + '/health').catch(() => {}); }, 10 * 60 * 1000);
+}

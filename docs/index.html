@@ -6,18 +6,21 @@
 <title>Alameeere | المنصة الموحدة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="#" data-jump="home"><b>A</b><span>Alameeere</span></a>
-  <button class="api-pill" id="apiSettingsBtn"><i id="apiDot"></i><span>الاتصال</span></button>
+  <div class="top-actions"><button class="icon-round" id="searchBtn" aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="api-pill" id="apiSettingsBtn"><i id="apiDot"></i><span>الاتصال</span></button></div>
 </header>
+<div class="wake" id="wakeBar" hidden><span class="spin"></span>الخادم يستيقظ… أول تشغيل قد يأخذ لحظات، بعدها يصير سريع.</div>
 <nav class="tabs" id="tabs">
   <button class="nav active" data-view="home"><span class="ico">⌂</span>الرئيسية</button>
+  <button class="nav" data-view="search"><span class="ico">🔍</span>بحث</button>
+  <button class="nav" data-view="favorites"><span class="ico star">★</span>المفضلة<em class="count" id="favCount" hidden></em></button>
   <button class="nav" data-view="sports"><span class="ico">⚽</span>المباريات</button>
   <button class="nav" data-view="movies"><span class="ico">🎬</span>أفلام ومسلسلات</button>
   <button class="nav" data-view="drama"><span class="ico">📺</span>دراما لايف</button>
@@ -33,6 +36,7 @@
       <div class="hero-actions"><button class="primary" data-jump="sports">مباريات اليوم</button><button class="ghost" data-jump="movies">تصفح الأفلام</button></div></div>
     <div class="hero-orb"></div>
   </div>
+  <section class="home-favs" id="homeFavs" hidden><div class="row-head"><h2>★ مفضلتك</h2><button class="link" data-jump="favorites">عرض الكل ←</button></div><div class="grid posters row" id="homeFavList"></div></section>
   <div class="home-grid">
     <button class="feature f-sport" data-jump="sports"><span class="f-ico">⚽</span><b>المباريات</b><small>جدول اليوم مع البث المباشر</small></button>
     <button class="feature f-movie" data-jump="movies"><span class="f-ico">🎬</span><b>أفلام ومسلسلات</b><small>Topcinma ولاروزا</small></button>
@@ -42,6 +46,19 @@
     <button class="feature f-yt" data-jump="youtube"><span class="f-ico">▶</span><b>YouTube</b><small>ابحث وشاهد مباشرة</small></button>
   </div>
   <div class="status-row"><span id="healthStatus">جارٍ فحص الخادم…</span><button class="link" id="refreshHealth">تحديث ↻</button></div>
+</section>
+
+<section class="view" id="view-search">
+  <form class="bigsearch" id="searchForm" role="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" type="search" placeholder="ابحث عن قناة، فيلم، مسلسل… ولو بجزء من الاسم" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="searchClear" hidden aria-label="مسح">✕</button></form>
+  <div class="search-hint" id="searchHint"><p>اكتب حرفين أو أكثر وتطلع النتائج مباشرة من كل المصادر.</p><div class="chips"><button class="chip" data-q="mbc">MBC</button><button class="chip" data-q="bein">beIN</button><button class="chip" data-q="الجزيرة">الجزيرة</button><button class="chip" data-q="روتانا">روتانا</button><button class="chip" data-q="باب الحارة">باب الحارة</button><button class="chip" data-q="الهيبة">الهيبة</button></div></div>
+  <div id="searchResults"></div>
+  <div class="state" id="searchEmpty" hidden>ما لقينا نتائج بهذا الاسم. جرّب كلمة أقصر أو جزء ثاني من الاسم.</div>
+</section>
+
+<section class="view" id="view-favorites">
+  <div class="page-title"><h1>المفضلة</h1><p>قنواتك وأفلامك ومسلسلاتك المحفوظة على هذا الجهاز.</p></div>
+  <div class="toolbar"><input id="favFilter" type="search" placeholder="ابحث في المفضلة…"></div>
+  <div class="grid posters" id="favResults"></div>
 </section>
 
 <section class="view" id="view-sports">
