@@ -6,10 +6,10 @@
 <title>Alameeere | المنصة الموحدة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script src="config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="app.js?v=7"></script>
 </head>
 <body>
 <header class="topbar">
@@ -70,6 +70,7 @@
 <section class="view" id="view-movies">
   <div class="page-title"><h1>الأفلام والمسلسلات</h1><p>اختر المصدر والقسم واضغط على العمل للمشاهدة.</p></div>
   <div class="seg" id="movieSeg"><button class="on" data-src="topcinma">Topcinma</button><button data-src="floratv">لاروزا</button></div>
+  <form class="bigsearch small" id="movieSearchForm" role="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="movieSearch" type="search" placeholder="ابحث عن فيلم أو مسلسل… ولو بجزء من الاسم" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="movieSearchClear" hidden aria-label="مسح">✕</button></form>
   <div class="chips" id="movieCats"></div>
   <div class="crumbs" id="movieCrumbs"></div>
   <div class="grid posters" id="movieResults"></div>

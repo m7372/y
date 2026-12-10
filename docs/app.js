@@ -309,7 +309,7 @@ const toCard = (x, src = movieSrc, kind = 'item') => { const title = x.title || 
   prefetch: x.url && (kind === 'ep' || isMovieUrl(src, x.url)) ? () => capi(watchPath(src, x.url), 20 * 60 * 1000).catch(() => {}) : null }; };
 function renderMovieCats() {
   $('movieCats').innerHTML = MOVIE_CATS[movieSrc].map(([n, u]) => `<button class="chip ${u === movieCat ? 'on' : ''}" data-u="${esc(u)}">${esc(n)}</button>`).join('');
-  $('movieCats').querySelectorAll('.chip').forEach(b => b.onclick = () => loadMovieList(b.dataset.u));
+  $('movieCats').querySelectorAll('.chip').forEach(b => b.onclick = () => { movieSearchSeq++; $('movieSearch').value = ''; $('movieSearchClear').hidden = true; loadMovieList(b.dataset.u); });
 }
 function crumbs() {
   $('movieCrumbs').innerHTML = movieStack.length ? `<button class="secondary" id="movieBack">→ رجوع</button><b>${esc(movieStack[movieStack.length - 1].title)}</b>` : '';
@@ -351,7 +351,23 @@ async function openMovieItem(item) {
     loadMovieList(movieCat); watchMovie(u, item.title);
   } catch (e) { set('movieResults', stateBox(errMsg(e), 'err', 'movies')); }
 }
-seg('movieSeg', b => { movieSrc = b.dataset.src; loadMovieList(MOVIE_CATS[movieSrc][0][1]); });
+const MOVIE_SEARCH = { topcinma: q => 'https://ww.topcinema.cam/?s=' + encodeURIComponent(q), floratv: q => 'https://w.laroza.now/search.php?keywords=' + encodeURIComponent(q) };
+let movieSearchT = null, movieSearchSeq = 0;
+async function searchMovies(q) {
+  q = q.trim(); const seq = ++movieSearchSeq;
+  if (q.length < 2) { if (!q) loadMovieList(movieCat); return; }
+  movieStack = []; crumbs(); $('movieCats').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  retryFns.movies = () => searchMovies(q);
+  set('movieResults', skeleton(12));
+  try { const d = asArray(await capi(`/${movieSrc}/api/page?url=${encodeURIComponent(MOVIE_SEARCH[movieSrc](q))}`, 15 * 60 * 1000)).filter(x => x.title && x.url);
+    if (seq !== movieSearchSeq) return;
+    renderCards('movieResults', d.map(x => toCard(x)), it => openMovieItem(it), `ما لقينا «${esc(q)}» في ${movieSrc === 'floratv' ? 'لاروزا' : 'Topcinma'}. جرّب جزء ثاني من الاسم أو المصدر الثاني.`);
+  } catch (e) { if (seq === movieSearchSeq) set('movieResults', stateBox(errMsg(e), 'err', 'movies')); }
+}
+$('movieSearch').addEventListener('input', e => { const v = e.target.value; $('movieSearchClear').hidden = !v; clearTimeout(movieSearchT); movieSearchT = setTimeout(() => searchMovies(v), 350); });
+$('movieSearchForm').onsubmit = e => { e.preventDefault(); clearTimeout(movieSearchT); searchMovies($('movieSearch').value); $('movieSearch').blur(); };
+$('movieSearchClear').onclick = () => { $('movieSearch').value = ''; $('movieSearchClear').hidden = true; movieSearchSeq++; loadMovieList(movieCat); };
+seg('movieSeg', b => { movieSrc = b.dataset.src; const q = $('movieSearch').value.trim(); if (q.length >= 2) { movieCat = MOVIE_CATS[movieSrc][0][1]; renderMovieCats(); searchMovies(q); } else loadMovieList(MOVIE_CATS[movieSrc][0][1]); });
 $('loadMovieUrl').onclick = () => { const u = $('moviePageUrl').value.trim(); try { new URL(u); loadMovieList(u); } catch { toast('الرابط غير صحيح.'); } };
 renderMovieCats();
 loaders.movies = () => loadMovieList(movieCat);
