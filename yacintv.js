@@ -291,32 +291,36 @@ async function fetchManifest(serverInfo, hostUrl) {
     const swapKey = serverInfo.swap ? Object.keys(serverInfo.swap)[0] : null;
     const swapVal = swapKey ? serverInfo.swap[swapKey] : null;
 
-    let lines = m3u8.split('\n');
-    let rewrittenLines = lines.map(line => {
-        let trimmed = line.trim().replace(/\r/g, '').replace(/\\$/g, '');
-        if (!trimmed || trimmed.startsWith('#')) return trimmed;
+    // نمرّر للمقاطع ترويسات السيرفر الأصلية فقط؛ ترويسات Referer/Origin الافتراضية ترفضها بعض شبكات CDN
+    const proxyHeaders = { 'User-Agent': headers['User-Agent'], ...serverHeaders };
+    return rewriteM3u8(m3u8, finalUrl, proxyHeaders, hostUrl, serverInfo.swap);
+}
 
-        let absoluteLink = trimmed.startsWith('http') ? trimmed 
-                         : trimmed.startsWith('/') ? baseUrl + trimmed 
-                         : new URL(trimmed, finalUrl).href;
+// إعادة كتابة روابط قائمة HLS (المقاطع، القوائم الفرعية، وسمات URI مثل الصوت والمفاتيح) لتمر عبر البروكسي
+function rewriteM3u8(m3u8, finalUrl, headers, hostUrl, swap) {
+    const parsedFinalUrl = new URL(finalUrl);
+    const baseUrl = parsedFinalUrl.origin;
+    const finalSearchParams = parsedFinalUrl.search;
+    const swapKey = swap ? Object.keys(swap)[0] : null;
+    const swapVal = swapKey ? swap[swapKey] : null;
 
-        if (swapKey && absoluteLink.includes(swapKey)) {
-            absoluteLink = absoluteLink.replace(swapKey, swapVal);
+    const proxify = (link) => {
+        let absoluteLink = link.startsWith('http') ? link
+                         : link.startsWith('/') ? baseUrl + link
+                         : new URL(link, finalUrl).href;
+        if (swapKey && absoluteLink.includes(swapKey)) absoluteLink = absoluteLink.replace(swapKey, swapVal);
+        if (finalSearchParams && !absoluteLink.includes('?') && new URL(absoluteLink).origin === parsedFinalUrl.origin) absoluteLink += finalSearchParams;
+        return `${hostUrl}/s/${encryptUrl(JSON.stringify({ url: absoluteLink, headers }))}`;
+    };
+
+    const rewrittenLines = String(m3u8).split('\n').map(line => {
+        const trimmed = line.trim().replace(/\r/g, '').replace(/\\$/g, '');
+        if (!trimmed) return trimmed;
+        if (trimmed.startsWith('#')) {
+            return trimmed.replace(/URI="([^"]+)"/g, (m, uri) => uri.startsWith('data:') ? m : `URI="${proxify(uri)}"`);
         }
-
-        if (finalSearchParams && !absoluteLink.includes('?')) {
-            absoluteLink += finalSearchParams;
-        }
-
-        // تشفير الرابط مع الترويسات الخاصة بالسيرفر
-        const payload = JSON.stringify({ url: absoluteLink, headers });
-        const encryptedSegment = encryptUrl(payload);
-        
-        // الحفاظ على مرونة الرابط المشفّر لتشغيل أجزاء الـ .js والـ .ts بدون مشاكل
-return `${hostUrl}/s/${encryptedSegment}`;
-    
+        return proxify(trimmed);
     });
-
     return rewrittenLines.join('\n');
 }
 // ==========================================
@@ -351,9 +355,17 @@ app.get('/s/:encodedUrl*', async (req, res) => {
         const headers = {
             'User-Agent': customHeaders['User-Agent'] || customHeaders['user-agent'] || CONFIG.DEFAULT_USER_AGENT,
             'Accept': '*/*',
-            'Referer': customHeaders['Referer'] || `${parsedUrl.origin}/`,
-            'Origin': customHeaders['Origin'] || parsedUrl.origin,
             ...customHeaders
+        };
+        const hasOwnReferer = Object.keys(customHeaders).some(k => /^(referer|origin)$/i.test(k));
+        // إذا رفض المصدر الطلب ولم يحدد السيرفر Referer، نعيد المحاولة مع Referer/Origin الافتراضيين
+        const fetchWithFallback = async (opts) => {
+            let r = await axios.get(targetUrl, { headers, ...opts });
+            if ((r.status === 401 || r.status === 403) && !hasOwnReferer) {
+                if (r.data && typeof r.data.destroy === 'function') r.data.destroy();
+                r = await axios.get(targetUrl, { headers: { ...headers, 'Referer': `${parsedUrl.origin}/`, 'Origin': parsedUrl.origin }, ...opts });
+            }
+            return r;
         };
 
         // ضبط Accept-Encoding كـ identity لمنع التعارض في الجلب الشبيه بكود الجافا
@@ -363,8 +375,22 @@ app.get('/s/:encodedUrl*', async (req, res) => {
             headers['Range'] = req.headers.range;
         }
 
-        const response = await axios.get(targetUrl, {
-            headers,
+        const looksLikePlaylist = /\.m3u8?(\?|$)/i.test(parsedUrl.pathname + parsedUrl.search) || /\.m3u8?$/i.test(parsedUrl.pathname);
+        if (looksLikePlaylist) {
+            const pl = await fetchWithFallback({ responseType: 'text', timeout: 10000, validateStatus: st => st >= 200 && st < 500 });
+            const body = typeof pl.data === 'string' ? pl.data : String(pl.data);
+            const plFinal = (pl.request && pl.request.res && pl.request.res.responseUrl) || targetUrl;
+            const hostUrl = `${req.protocol}://${req.get('host')}${req.baseUrl}`;
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            if (pl.status >= 400 || !body.trim().startsWith('#EXTM3U')) {
+                return res.status(pl.status >= 400 ? pl.status : 502).send('Playlist Error');
+            }
+            res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+            return res.send(rewriteM3u8(body, plFinal, customHeaders, hostUrl, null));
+        }
+
+        const response = await fetchWithFallback({
             responseType: 'stream',
             timeout: 10000,
             validateStatus: status => status >= 200 && status < 500
