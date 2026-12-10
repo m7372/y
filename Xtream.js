@@ -298,7 +298,7 @@ app.get('/player_api.php', async (req, res) => {
                 let cleanChannel = channelStr.startsWith('live_tv_') ? channelStr.replace('live_tv_', '') : channelStr;
                 let matchTitle = match.title || match.name || match.match_name || `${match.team1} vs ${match.team2}`;
                 return {
-                    num: index + 1, name: matchTitle || `Match ${index + 1}`,
+                    num: index + 1, name: (match.time ? `${match.time} | ` : '') + (matchTitle || `Match ${index + 1}`),
                     stream_type: "live", stream_id: cleanChannel, stream_icon: match.logo || match.image || "",
                     category_id: "1", added: Math.floor(Date.now() / 1000).toString(), custom_sid: "", tv_archive: 0, direct_source: ""
                 };
