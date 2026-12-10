@@ -201,7 +201,8 @@ app.get('/api/watch', async (req, res) => {
 
     try {
         // 1. استخدام fetch المباشر لضمان التقاط الرابط النهائي (finalUrl) في حال وجود Redirect
-        const pageResponse = await fetch(encodeURI(targetUrl), {
+        const safeUrl = /%[0-9a-f]{2}/i.test(targetUrl) ? targetUrl : encodeURI(targetUrl);
+        const pageResponse = await fetch(safeUrl, {
             headers: { 
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
                 "Accept-Encoding": "gzip, deflate, br" // ضغط البيانات لتقليل الباندويث
@@ -231,7 +232,10 @@ app.get('/api/watch', async (req, res) => {
         const serverUrl = `${currentDomain}/wp-content/themes/movies2023/Ajaxat/Single/Server.php`;
 
         const validServers = []; 
-        const maxServersNeeded = 4; // يمكنك زيادته إذا أردت استخراج سيرفرات أكثر
+        const blockedDomainsMain = ['llvpn', 'ads', 'pop', 'blank','d0o0d', 'updown'];
+        const firstIframe = $('.player--iframe iframe, iframe').first().attr('src') || "";
+        if (firstIframe.startsWith('http') && !blockedDomainsMain.some(d => firstIframe.includes(d))) validServers.push({ url: firstIframe });
+        const maxServersNeeded = 5; // يمكنك زيادته إذا أردت استخراج سيرفرات أكثر
 
         for (let i of serverIndexes) {
             if (validServers.length >= maxServersNeeded) break; // توفير موارد السيرفر
@@ -244,6 +248,7 @@ app.get('/api/watch', async (req, res) => {
                     headers: {
                         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                         "X-Requested-With": "XMLHttpRequest",
+                        "Origin": currentDomain,
                         "Referer": pageResponse.url // الرابط النهائي كـ Referer إلزامي هنا
                     }
                 }, 60000); 
