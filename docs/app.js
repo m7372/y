@@ -155,12 +155,12 @@ const loaders = {};
 const loaded = new Set();
 function navigate(view) {
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + view));
-  document.querySelectorAll('.nav').forEach(x => { const on = x.dataset.view === view; x.classList.toggle('active', on); if (on) x.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+  document.querySelectorAll('.nav[data-view]').forEach(x => { const on = x.dataset.view === view; x.classList.toggle('active', on); if (on) x.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (history.replaceState) history.replaceState(null, '', '#' + view);
   if (loaders[view] && !loaded.has(view)) { loaded.add(view); loaders[view](); }
 }
-document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => navigate(b.dataset.view)));
+document.querySelectorAll('.nav[data-view]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.view)));
 document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); navigate(b.dataset.jump); }));
 function seg(id, cb) { const el = $(id); el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b); }); }
 

@@ -138,3 +138,4 @@ input[type=text],input[type=url],input[type=search],input:not([type]),.modal inp
 @media (max-width:600px){.bigsearch{top:104px}.fav{width:30px;height:30px;font-size:16px}}
 .posters .card.fit .thumb img{object-fit:contain;padding:16%}
 .bigsearch.small{position:static;margin:2px 0 14px;padding:4px 14px;border-radius:14px;box-shadow:none}.bigsearch.small input{font-size:16px;padding:10px 0}
+a.nav{text-decoration:none}

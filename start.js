@@ -20,7 +20,8 @@ const modules = [
   ['/sham', './sham'],
   ['/sports', './yacintv'],
   ['/sports-web', './ytvweb'],
-  ['/youtube', './yt']
+  ['/youtube', './yt'],
+  ['/relay', './relay']
 ];
 
 for (const [prefix, file] of modules) {
@@ -44,7 +45,8 @@ app.get('/api', (req, res) => res.json({
     sham: '/sham',
     sports: '/sports',
     sportsWeb: '/sports-web',
-    youtube: '/youtube'
+    youtube: '/youtube',
+    relay: '/relay'
   },
   health: '/health'
 }));
