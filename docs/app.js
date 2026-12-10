@@ -54,7 +54,7 @@ function play(url,title='المحتوى') {
   const yt=url?youtubeEmbed(url):''; if(yt) url=yt;
   if(!url){toast('لم يرجع المصدر رابط تشغيل مباشر لهذا العنصر.');return;}
   $('playerDock').classList.add('open'); $('playerTitle').textContent=title; $('playerMessage').textContent='جارٍ تحميل الفيديو…';
-  const video=$('video'), frame=$('playerFrame'); if(hls){hls.destroy();hls=null;} video.pause(); video.removeAttribute('src'); video.load(); frame.hidden=true;frame.src='';video.hidden=false;
+  const video=$('video'), frame=$('playerFrame'); if(hls){hls.destroy();hls=null;} video.pause(); video.removeAttribute('src'); video.load(); frame.hidden=true;frame.referrerPolicy='no-referrer';frame.src='';video.hidden=false;
   if(/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) { hls=new Hls({enableWorker:true,lowLatencyMode:true});hls.loadSource(url);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>{video.play().catch(()=>{});$('playerMessage').textContent='إذا لم يبدأ التشغيل اضغط زر التشغيل.';});hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$('playerMessage').textContent='تعذر تشغيل البث من هذا المصدر.';}); }
   else if(/\.(mp4|webm|ogg|m4v|mpd)(\?|$)/i.test(url)){video.src=url;video.play().then(()=>$('playerMessage').textContent='').catch(()=>$('playerMessage').textContent='اضغط تشغيل لبدء المشاهدة.');}
   else {video.hidden=true;frame.hidden=false;frame.src=url;$('playerMessage').textContent='يتم فتح مشغل المصدر داخل الإطار.';}
