@@ -2,50 +2,104 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101014"><meta name="description" content="Alameeere منصة موحدة للمصادر الترفيهية والرياضية">
+<meta name="theme-color" content="#0b0c10"><meta name="description" content="Alameeere منصة عربية موحدة للقنوات والمباريات والأفلام والمسلسلات">
 <title>Alameeere | المنصة الموحدة</title>
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span>Alameeere</span><small>UNIFIED</small></a><button class="api-pill" id="apiSettingsBtn">إعداد الاتصال <i id="apiDot"></i></button></header>
-<div class="layout">
-<aside class="sidebar" id="sidebar">
-  <div class="nav-label">القائمة الرئيسية</div>
-  <button class="nav active" data-view="home">⌂ <span>الرئيسية</span></button>
-  <button class="nav" data-view="drama">▣ <span>قنوات DramaLive</span></button>
-  <button class="nav" data-view="sports">⚽ <span>الرياضة</span></button>
-  <button class="nav" data-view="sham">▤ <span>Sham TV</span></button>
-  <button class="nav" data-view="xtream">▣ <span>Xtream</span></button>
-  <button class="nav" data-view="movies">◈ <span>الأفلام والمسلسلات</span></button>
-  <button class="nav" data-view="youtube">▶ <span>YouTube</span></button>
-  <div class="sidebar-note">واجهة موحدة للمصادر المضافة إلى الخادم.</div>
-</aside>
+<header class="topbar">
+  <a class="brand" href="#" data-jump="home"><b>A</b><span>Alameeere</span></a>
+  <button class="api-pill" id="apiSettingsBtn"><i id="apiDot"></i><span>الاتصال</span></button>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="nav active" data-view="home"><span class="ico">⌂</span>الرئيسية</button>
+  <button class="nav" data-view="sports"><span class="ico">⚽</span>المباريات</button>
+  <button class="nav" data-view="movies"><span class="ico">🎬</span>أفلام ومسلسلات</button>
+  <button class="nav" data-view="drama"><span class="ico">📺</span>دراما لايف</button>
+  <button class="nav" data-view="xtream"><span class="ico">⚡</span>Xtream</button>
+  <button class="nav" data-view="sham"><span class="ico">▤</span>Sham TV</button>
+  <button class="nav" data-view="youtube"><span class="ico yt">▶</span>YouTube</button>
+</nav>
+
 <main class="content">
 <section class="view active" id="view-home">
-  <div class="hero"><div><span class="eyebrow">ALAMEEERE UNIFIED</span><h1>كل مصادرك، <em>في مكان واحد.</em></h1><p>منصة عربية موحدة للوصول إلى القنوات والمباريات والأفلام والمسلسلات والفيديو.</p><button class="primary" data-jump="drama">ابدأ المشاهدة</button></div><div class="hero-mark">A</div></div>
-  <div class="section-head"><div><span class="eyebrow">STATUS</span><h2>حالة الاتصال</h2></div><button class="subtle" id="refreshHealth">تحديث الحالة ↻</button></div>
-  <div class="status-grid"><div class="status-card"><small>الخادم</small><strong id="healthStatus">غير متصل</strong><span id="healthText">أدخل رابط API للبدء</span></div><div class="status-card"><small>المصادر المدمجة</small><strong>8</strong><span>وحدات API</span></div><div class="status-card"><small>الاتصال</small><strong id="apiHostLabel">غير مضبوط</strong><span>عنوان واجهة API</span></div></div>
-  <div class="section-head"><div><span class="eyebrow">EXPLORE</span><h2>الأقسام</h2></div></div>
-  <div class="home-grid">
-   <button class="feature" data-jump="drama"><b>قنوات DramaLive</b><span>قنوات مباشرة حسب التصنيف</span></button>
-   <button class="feature" data-jump="sports"><b>المباريات والرياضة</b><span>المباريات والقنوات الرياضية</span></button>
-   <button class="feature" data-jump="sham"><b>Sham TV</b><span>القنوات والأفلام والمسلسلات</span></button>
-   <button class="feature" data-jump="movies"><b>الأفلام والمسلسلات</b><span>Topcinma وFloraTV</span></button>
-   <button class="feature" data-jump="youtube"><b>YouTube</b><span>البحث عن الفيديوهات</span></button>
-   <button class="feature" data-jump="xtream"><b>Xtream</b><span>بوابة Xtream API</span></button>
+  <div class="hero">
+    <div class="hero-text"><span class="eyebrow">ALAMEEERE</span><h1>كل مصادرك<br><em>في مكان واحد</em></h1><p>مباريات اليوم، القنوات المباشرة، الأفلام والمسلسلات ويوتيوب — بواجهة عربية واحدة.</p>
+      <div class="hero-actions"><button class="primary" data-jump="sports">مباريات اليوم</button><button class="ghost" data-jump="movies">تصفح الأفلام</button></div></div>
+    <div class="hero-orb"></div>
   </div>
+  <div class="home-grid">
+    <button class="feature f-sport" data-jump="sports"><span class="f-ico">⚽</span><b>المباريات</b><small>جدول اليوم مع البث المباشر</small></button>
+    <button class="feature f-movie" data-jump="movies"><span class="f-ico">🎬</span><b>أفلام ومسلسلات</b><small>Topcinma ولاروزا</small></button>
+    <button class="feature f-drama" data-jump="drama"><span class="f-ico">📺</span><b>دراما لايف</b><small>قنوات الأفلام والمسلسلات والرياضة</small></button>
+    <button class="feature f-xt" data-jump="xtream"><span class="f-ico">⚡</span><b>Xtream</b><small>مباريات اليوم وبيانات IPTV</small></button>
+    <button class="feature f-sham" data-jump="sham"><span class="f-ico">▤</span><b>Sham TV</b><small>قنوات وأفلام ومسلسلات</small></button>
+    <button class="feature f-yt" data-jump="youtube"><span class="f-ico">▶</span><b>YouTube</b><small>ابحث وشاهد مباشرة</small></button>
+  </div>
+  <div class="status-row"><span id="healthStatus">جارٍ فحص الخادم…</span><button class="link" id="refreshHealth">تحديث ↻</button></div>
 </section>
-<section class="view" id="view-drama"><div class="page-title"><span class="eyebrow">LIVE TV</span><h1>قنوات DramaLive</h1><p>اختر تصنيفاً لعرض القنوات المتاحة.</p></div><div class="toolbar"><select id="dramaTopic"><option value="arabic_sport">رياضة عربية</option><option value="hot_now">الأكثر مشاهدة</option><option value="alwan">ألوان</option><option value="shahid">شاهد</option><option value="ar_1">ترفيه عربي</option><option value="ar_2">أخبار</option><option value="ar_3">أطفال</option></select><button class="primary" id="loadDrama">تحميل القنوات</button></div><div class="results" id="dramaResults"></div></section>
-<section class="view" id="view-sports"><div class="page-title"><span class="eyebrow">SPORTS CENTER</span><h1>الرياضة والمباريات</h1><p>المباريات والقنوات من وحدتي YacinTV وYTVWeb.</p></div><div class="toolbar"><button class="primary" id="loadMatches">المباريات</button><button class="secondary" id="loadSportsChannels">القنوات</button><button class="secondary" id="loadWebMatches">مباريات YTVWeb</button></div><div class="results" id="sportsResults"></div></section>
-<section class="view" id="view-sham"><div class="page-title"><span class="eyebrow">SHAM MEDIA</span><h1>Sham TV</h1><p>القنوات والأفلام والمسلسلات حسب إعدادات اشتراك الخادم.</p></div><div class="toolbar wrap-tools"><select id="shamType"><option value="tv">القنوات</option><option value="movies">الأفلام</option><option value="series">المسلسلات</option></select><button class="primary" id="loadShamCategories">عرض التصنيفات</button><select id="shamCategory" aria-label="التصنيف"><option value="">اختر تصنيفاً بعد التحميل</option></select></div><div class="results" id="shamResults"></div></section>
-<section class="view" id="view-xtream"><div class="page-title"><span class="eyebrow">XTREAM API</span><h1>Xtream</h1><p>اختبار واجهة Xtream وطلب بياناتها. بيانات الاشتراك تحفظ على الخادم فقط.</p></div><div class="panel form-grid"><label>اسم المستخدم<input id="xtUser" autocomplete="username" placeholder="اسم المستخدم"></label><label>كلمة المرور<input id="xtPass" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label><label>الإجراء<select id="xtAction"><option value="get_live_categories">تصنيفات القنوات</option><option value="get_vod_categories">تصنيفات الأفلام</option><option value="get_series_categories">تصنيفات المسلسلات</option><option value="get_live_streams">القنوات</option><option value="get_vod_streams">الأفلام</option><option value="get_series">المسلسلات</option></select></label><button class="primary" id="runXtream">تنفيذ الطلب</button></div><div class="results" id="xtreamResults"></div></section>
-<section class="view" id="view-movies"><div class="page-title"><span class="eyebrow">MOVIES & SERIES</span><h1>الأفلام والمسلسلات</h1><p>اختر المصدر والقسم، وتظهر لك القائمة مباشرة.</p></div><div class="panel"><div class="toolbar"><select id="movieSource"><option value="topcinma">Topcinma</option><option value="floratv">FloraTV (لاروزا)</option></select><button class="primary" id="loadMoviePage">تحديث</button></div><div id="movieCats" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div><details style="margin-top:12px"><summary class="hint" style="cursor:pointer">رابط صفحة آخر (اختياري)</summary><div class="toolbar" style="margin-top:8px"><input id="moviePageUrl" type="url" placeholder="الصق رابط صفحة من نفس المصدر"><button class="secondary" id="loadMovieUrl">عرض</button></div></details><div id="movieServers" style="display:none;flex-wrap:wrap;gap:8px;margin-top:12px"></div></div><div class="results" id="movieResults"></div></section>
-<section class="view" id="view-youtube"><div class="page-title"><span class="eyebrow">VIDEO SEARCH</span><h1>YouTube</h1><p>ابحث عن الفيديوهات أو استخرج معلومات فيديو من رابط.</p></div><div class="panel"><div class="toolbar"><input id="youtubeQuery" placeholder="ماذا تريد أن تشاهد؟"><button class="primary" id="youtubeSearch">بحث</button></div><div class="toolbar"><input id="youtubeUrl" type="url" placeholder="رابط فيديو YouTube لاستخراج بياناته"><button class="secondary" id="youtubeExtract">استخراج</button></div></div><div class="results" id="youtubeResults"></div></section>
-</main></div>
-<div class="player-dock" id="playerDock"><div class="player-top"><b id="playerTitle">المشغل</b><button id="closePlayer" aria-label="إغلاق المشغل">✕</button></div><video id="video" controls playsinline></video><iframe id="playerFrame" referrerpolicy="no-referrer" title="مشغل مضمّن" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe><div id="playerMessage" class="player-message">اختر محتوى لبدء التشغيل.</div></div>
-<div class="modal" id="apiModal"><div class="modal-box"><button class="modal-close" id="closeApiModal">✕</button><span class="eyebrow">SERVER CONNECTION</span><h2>إعداد اتصال API</h2><p>ضع رابط الخادم الذي يشغّل Node.js وExpress. لا تضع رابط GitHub Pages هنا.</p><label>رابط API<input id="apiBaseInput" type="url" placeholder="https://your-api.example.com"></label><div class="modal-actions"><button class="secondary" id="testApi">اختبار الاتصال</button><button class="primary" id="saveApi">حفظ الاتصال</button></div><div id="apiTestResult" class="hint"></div></div></div>
+
+<section class="view" id="view-sports">
+  <div class="page-title"><h1>مباريات اليوم</h1><p id="sportsSub">الأوقات بتوقيت مكة المكرمة (UTC+3)</p></div>
+  <div class="seg" id="sportsSeg"><button class="on" data-src="matches">المباريات</button><button data-src="web">المصدر الثاني</button><button data-src="channels">القنوات الرياضية</button></div>
+  <div id="sportsResults"></div>
+</section>
+
+<section class="view" id="view-movies">
+  <div class="page-title"><h1>الأفلام والمسلسلات</h1><p>اختر المصدر والقسم واضغط على العمل للمشاهدة.</p></div>
+  <div class="seg" id="movieSeg"><button class="on" data-src="topcinma">Topcinma</button><button data-src="floratv">لاروزا</button></div>
+  <div class="chips" id="movieCats"></div>
+  <div class="crumbs" id="movieCrumbs"></div>
+  <div class="grid posters" id="movieResults"></div>
+  <details class="more"><summary>رابط صفحة آخر من نفس المصدر</summary><div class="toolbar"><input id="moviePageUrl" type="url" placeholder="الصق رابط الصفحة"><button class="secondary" id="loadMovieUrl">عرض</button></div></details>
+</section>
+
+<section class="view" id="view-drama">
+  <div class="page-title"><h1>دراما لايف</h1><p>قنوات مباشرة: أفلام، مسلسلات، رياضة وأكثر.</p></div>
+  <div class="chips scroll" id="dramaTopics"></div>
+  <div class="toolbar"><input id="dramaFilter" type="search" placeholder="ابحث في القنوات المعروضة…"></div>
+  <div class="grid channels" id="dramaResults"></div>
+</section>
+
+<section class="view" id="view-xtream">
+  <div class="page-title"><h1>Xtream</h1><p>مباريات اليوم من خادم Xtream، مع بيانات الاشتراك لاستخدامها في تطبيقات IPTV.</p></div>
+  <div class="panel xt-panel">
+    <div class="xt-fields"><label>اسم المستخدم<input id="xtUser" autocomplete="username"></label><label>كلمة المرور<input id="xtPass" autocomplete="current-password"></label><button class="primary" id="runXtream">تحميل المباريات</button></div>
+    <div class="xt-info" id="xtInfo"></div>
+  </div>
+  <div id="xtreamResults"></div>
+</section>
+
+<section class="view" id="view-sham">
+  <div class="page-title"><h1>Sham TV</h1><p>القنوات والأفلام والمسلسلات حسب اشتراك الخادم.</p></div>
+  <div class="seg" id="shamSeg"><button class="on" data-type="tv">القنوات</button><button data-type="movies">الأفلام</button><button data-type="series">المسلسلات</button></div>
+  <div class="chips scroll" id="shamCats"></div>
+  <div class="grid posters" id="shamResults"></div>
+</section>
+
+<section class="view" id="view-youtube">
+  <div class="page-title"><h1>YouTube</h1><p>ابحث عن أي فيديو أو الصق رابطه.</p></div>
+  <form class="searchbar" id="ytForm"><input id="youtubeQuery" type="search" placeholder="ابحث أو الصق رابط يوتيوب…" enterkeyhint="search"><button class="primary">بحث</button></form>
+  <div class="grid videos" id="youtubeResults"></div>
+</section>
+</main>
+
+<div class="player" id="playerDock" aria-hidden="true">
+  <div class="player-box">
+    <div class="player-top"><b id="playerTitle">المشغل</b><button id="closePlayer" class="icon-btn" aria-label="إغلاق">✕</button></div>
+    <div class="screen"><video id="video" controls playsinline></video><iframe id="playerFrame" title="مشغل" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe></div>
+    <div class="servers" id="playerServers"></div>
+    <div class="player-foot"><span id="playerMessage" class="player-message"></span>
+      <label class="shield" id="shieldWrap" title="يمنع النوافذ والإعلانات المنبثقة من سيرفرات المشاهدة"><input type="checkbox" id="shield" checked><span>🛡 مانع الإعلانات</span></label>
+      <a id="openExternal" class="link" target="_blank" rel="noopener" hidden>فتح خارجياً ↗</a></div>
+  </div>
+</div>
+
+<div class="modal" id="apiModal"><div class="modal-box"><button class="icon-btn modal-close" id="closeApiModal">✕</button><h2>إعداد الاتصال</h2><p>رابط خادم Node.js (وليس رابط GitHub Pages).</p><input id="apiBaseInput" type="url" placeholder="https://your-api.example.com"><div class="modal-actions"><button class="secondary" id="testApi">اختبار</button><button class="primary" id="saveApi">حفظ</button></div><div id="apiTestResult" class="hint"></div></div></div>
 <div class="toast" id="toast"></div>
 </body></html>
