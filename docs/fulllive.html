@@ -29,8 +29,27 @@ const DEMOS = [
 <script>
 // تمرير سيرفرات http عبر وسيط Alameeere حتى تشتغل على صفحة https
 const RELAY_BASE = 'https://alameeere-unified-api.onrender.com/relay/?url=';
+// بيانات السيرفر (player_api) تمر أولاً عبر Cloudflare Worker لأنه أسرع وأثبت، ثم وسيط Render كاحتياط
+const API_PROXIES = ['https://h.m737217130.workers.dev/?url=', RELAY_BASE];
 function rl(u){ u = String(u||''); return (location.protocol === 'https:' && /^http:\/\//i.test(u)) ? RELAY_BASE + encodeURIComponent(u) : u; }
-if (window.axios) axios.interceptors.request.use(c => { c.url = rl(c.url); return c; });
+if (window.axios) {
+  axios.defaults.timeout = 45000;
+  axios.interceptors.request.use(c => {
+    const u = String(c.url || '');
+    if (/^http:\/\//i.test(u) && location.protocol === 'https:') {
+      c._raw = u; c._px = c._px || 0;
+      c.url = (/player_api\.php/i.test(u) ? API_PROXIES[c._px] : RELAY_BASE) + encodeURIComponent(u);
+    }
+    return c;
+  });
+  axios.interceptors.response.use(r => r, err => {
+    const c = err && err.config;
+    if (c && c._raw && /player_api\.php/i.test(c._raw) && c._px + 1 < API_PROXIES.length) {
+      return axios.get(c._raw, { _px: c._px + 1, timeout: c.timeout });
+    }
+    return Promise.reject(err);
+  });
+}
 </script>
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
@@ -2021,8 +2040,11 @@ async function loadPlaylist(dns, user, pass, label){
     }
     ['navLive','navMovies','navSeries'].forEach(id => document.getElementById(id).disabled = false);
     toast('تم الاتصال بالسيرفر بنجاح', 's');
+    if(!S.allLive.length && !S.allMovies.length && !S.allSeries.length) throw new Error('السيرفر لم يرجع بيانات');
   }catch(err){
-    toast('تعذر الاتصال بالسيرفر: ' + err.message, 'e');
+    ['live','movies','series','sports'].forEach(id => setTile(id, 0, 'تعذر الجلب'));
+    document.getElementById('lsExpiry').textContent = 'تعذر الاتصال';
+    toast('تعذر الاتصال بالسيرفر، اضغط تحديث: ' + err.message, 'e');
   }
 }
 
