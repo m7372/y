@@ -234,7 +234,7 @@ app.get('/api/watch', async (req, res) => {
         const validServers = []; 
         const blockedDomainsMain = ['llvpn', 'ads', 'pop', 'blank','d0o0d', 'updown'];
         const firstIframe = $('.player--iframe iframe, iframe').first().attr('src') || "";
-        if (firstIframe.startsWith('http') && !blockedDomainsMain.some(d => firstIframe.includes(d))) validServers.push({ url: firstIframe });
+        const firstServerUrl = (firstIframe.startsWith('http') && !blockedDomainsMain.some(d => firstIframe.includes(d))) ? firstIframe : '';
         const maxServersNeeded = 5; // يمكنك زيادته إذا أردت استخراج سيرفرات أكثر
 
         for (let i of serverIndexes) {
@@ -267,6 +267,8 @@ app.get('/api/watch', async (req, res) => {
             }
         }
 
+        // سيرفر الصفحة الأول يرفض التشغيل خارج موقع المصدر غالباً، لذلك يوضع في الأخير
+        if (firstServerUrl && !validServers.some(s => s.url === firstServerUrl)) validServers.push({ url: firstServerUrl });
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         return res.json(validServers);
 
