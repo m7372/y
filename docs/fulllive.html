@@ -836,6 +836,28 @@ body{font-family:'Tajawal',sans-serif;letter-spacing:0}
   .hero-sub{display:none}
 }
 @media(min-width:769px){ .ch-item{margin:0 8px} }
+
+/* بحث ثابت */
+.sub-header-bar{position:sticky;top:0;z-index:55;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.live-search-box{display:flex;align-items:center;gap:8px;position:relative}
+.live-search-box input{width:100%!important;flex:1;min-width:0}
+.live-search-box input::-webkit-search-cancel-button{display:none}
+.gs-clear{display:none;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:11px;cursor:pointer;flex-shrink:0}
+.ch-empty{padding:40px 16px;text-align:center;color:var(--text-dim);font-weight:700}
+/* الجودة الفعلية */
+.real-q{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 10px;padding:4px 10px;border-radius:999px;background:#ffffff0d;border:1px solid var(--stroke);font-size:12px;font-weight:800;color:#e7eaf3}
+.real-q b{padding:1px 7px;border-radius:6px;font-size:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1204}
+.real-q b.q4k{background:linear-gradient(135deg,#a78bfa,#6d28d9);color:#fff}
+.real-q b.qhd{background:#3b82f633;color:#93c5fd}
+.real-q b.qsd{background:#ffffff1a;color:#cbd5e1}
+.qsheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.qsheet-box{width:100%;max-width:440px;background:#0d111b;border:1px solid var(--stroke);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:qup .2s ease}
+@media(min-width:769px){.qsheet{align-items:center}.qsheet-box{border-radius:22px}}
+@keyframes qup{from{transform:translateY(30px);opacity:0}}
+.qsheet h4{margin:0 0 10px;font-size:15px;font-weight:900;color:#fff}
+.qsheet small{display:block;color:var(--text-dim);font-weight:700;margin:10px 2px 6px;font-size:11px}
+.qopt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin-bottom:6px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:#e7eaf3;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;text-align:right}
+.qopt.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -946,9 +968,11 @@ body{font-family:'Tajawal',sans-serif;letter-spacing:0}
 
       <div class="live-search-box">
         <i class="fa-solid fa-magnifying-glass" style="font-size:11px;color:var(--text-dim)"></i>
-        <input type="text" id="globalSearch" placeholder="بحث بالقنوات..." oninput="onGlobalSearch(this.value)" autocomplete="off"/>
+        <input type="search" id="globalSearch" placeholder="ابحث في الأفلام والمسلسلات..." oninput="onGlobalSearch(this.value)" autocomplete="off" enterkeyhint="search"/>
+        <button type="button" id="gsClear" class="gs-clear" onclick="clearGlobalSearch()" aria-label="مسح">✕</button>
       </div>
 
+      <button class="sub-nav-btn" onclick="refreshData()" title="تحديث البيانات (الذاكرة تتجدد كل أسبوع)"><i class="fa-solid fa-rotate"></i></button>
       <button class="sub-nav-btn" onclick="openSettings()" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </div>
 
@@ -1042,6 +1066,7 @@ body{font-family:'Tajawal',sans-serif;letter-spacing:0}
             <div class="ch-count" id="chCount"></div>
           </div>
           <div class="ch-search"><input type="text" id="chSearch" placeholder="بحث في المحتوى..." oninput="filterChannels(this.value)"/></div>
+          <div id="chEmpty" class="ch-empty" style="display:none">لا توجد نتائج — جرّب جزءاً آخر من الاسم</div>
           <div id="chList"></div>
         </div>
         <div id="playerPanel">
@@ -1113,7 +1138,9 @@ body{font-family:'Tajawal',sans-serif;letter-spacing:0}
           <div class="player-info" id="playerInfo" style="display:none;">
             <div class="pi-name" id="piName">—</div>
             <div class="pi-meta" id="piMeta"></div>
+            <div class="real-q" id="realQ" style="display:none"></div>
             <div class="pi-actions">
+              <button class="pibtn qbtn" id="piQ" onclick="openQualityMenu()" style="display:none"><i class="fa-solid fa-sliders"></i> <span class="qlbl">الجودة</span></button>
               <button class="pibtn" id="piFav" onclick="toggleFavCurrent()">☆ مفضلة</button>
               <button class="pibtn" onclick="copyCurrentUrl()">⎘ نسخ الرابط</button>
               <button class="pibtn" onclick="openVLCCurrent()">▶ VLC</button>
@@ -1153,8 +1180,10 @@ body{font-family:'Tajawal',sans-serif;letter-spacing:0}
   <div class="player-info" id="mobilePlayerInfo" style="display:none;">
     <div class="pi-name" id="mobPiName">—</div>
     <div class="pi-meta" id="mobPiMeta"></div>
+    <div class="real-q" id="mobRealQ" style="display:none"></div>
     <div class="zap-row" id="mobZap"><button class="pibtn" onclick="zap(-1)"><i class="fa-solid fa-chevron-right"></i> السابق</button><button class="pibtn primary" onclick="zap(1)">التالي <i class="fa-solid fa-chevron-left"></i></button></div>
     <div class="pi-actions">
+      <button class="pibtn qbtn" id="mobPiQ" onclick="openQualityMenu()" style="display:none"><i class="fa-solid fa-sliders"></i> <span class="qlbl">الجودة</span></button>
       <button class="pibtn" id="mobPiFav" onclick="toggleFavCurrent()">☆ مفضلة</button>
       <button class="pibtn" onclick="copyCurrentUrl()">⎘ نسخ</button>
       <button class="pibtn" onclick="openVLCCurrent()">▶ VLC</button>
@@ -1434,7 +1463,7 @@ const VS = {
     if(m === 'live'){
       const ext = getStreamExt();
       const surl = `${S.origin}/live/${S.user}/${S.pass}/${item.stream_id}.${ext}`;
-      const logo = item.stream_icon || `https://ui-avatars.com/api/?name=${encodeURIComponent((item.name||'TV').substring(0,2))}&background=0d1525&color=ffd400&bold=true&size=64`;
+      const logo = item.stream_icon ? posterUrl(item.stream_icon, 96) : `https://ui-avatars.com/api/?name=${encodeURIComponent((item.name||'TV').substring(0,2))}&background=0d1525&color=ffd400&bold=true&size=64`;
       const d = document.createElement('div');
       d.className = 'ch-item';
       d.innerHTML = `
@@ -1453,7 +1482,7 @@ const VS = {
       const t = (item.name||'فيلم').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       d.innerHTML = `
         <div class="media-poster-wrap">
-          ${hi ? `<img class="media-poster" src="${item.stream_icon}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ``}
+          ${hi ? `<img class="media-poster" src="${posterUrl(item.stream_icon)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ``}
           <div class="media-poster-ph" style="${hi?'display:none':''}">🎥<small>${t}</small></div>
         </div>
         <div class="media-title">${t}</div>
@@ -1467,7 +1496,7 @@ const VS = {
       const t = (item.name||'مسلسل').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       d.innerHTML = `
         <div class="media-poster-wrap">
-          ${hi ? `<img class="media-poster" src="${item.cover}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ``}
+          ${hi ? `<img class="media-poster" src="${posterUrl(item.cover)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ``}
           <div class="media-poster-ph" style="${hi?'display:none':''}">🎬<small>${t}</small></div>
         </div>
         <div class="media-title">${t}</div>
@@ -1521,7 +1550,8 @@ function loadBrowserMode(mode){
   const label = mode === 'live' ? 'التصنيفات' : mode === 'movies' ? 'الأنواع' : 'أنواع المسلسلات';
   document.getElementById('catHeader').textContent = label;
   document.getElementById('catHeaderMob').textContent = label;
-  ['catSearch','catSearchMob','chSearch'].forEach(id => document.getElementById(id).value = '');
+  ['catSearch','catSearchMob','chSearch','globalSearch'].forEach(id => document.getElementById(id).value = '');
+  setSearchPh(mode); const _gc=document.getElementById('gsClear'); if(_gc) _gc.style.display='none';
   document.getElementById('chHeaderTitle').textContent = 'اختر تصنيفاً';
   document.getElementById('chCount').textContent = '';
   VS.destroy();
@@ -1566,6 +1596,7 @@ function selectCat(catId, mode){
   document.getElementById('chCount').textContent = items.length;
   document.getElementById('chSearch').value = '';
   VS.init(document.getElementById('chList'), items, mode);
+  const gq = document.getElementById('globalSearch').value; if(gq.trim()) filterChannels(gq);
 }
 
 function filterCats(q){
@@ -1577,11 +1608,22 @@ let _ft = null;
 function filterChannels(q){
   clearTimeout(_ft);
   _ft = setTimeout(() => {
-    const items = q.trim() ? S.activeCatItems.filter(i => (i.name||'').toLowerCase().includes(q.toLowerCase())) : S.activeCatItems;
+    const nq = normQ(q);
+    const base = S.activeCatItems || [];
+    let items = base;
+    if(nq){
+      const parts = nq.split(' ').filter(Boolean);
+      items = base.filter(i => { const n = i._n || (i._n = normQ(i.name)); return parts.every(w => n.includes(w)); });
+    }
     VS.init(document.getElementById('chList'), items, S.mode);
-  }, 180);
+    document.getElementById('chCount').textContent = nq ? `${items.length} نتيجة` : items.length;
+    const ce = document.getElementById('gsClear'); if(ce) ce.style.display = q ? 'grid' : 'none';
+    const em = document.getElementById('chEmpty'); if(em) em.style.display = (nq && !items.length) ? 'block' : 'none';
+  }, 200);
 }
-function onGlobalSearch(q){ if(S.mode !== 'home') filterChannels(q); }
+function onGlobalSearch(q){ if(S.mode !== 'home') filterChannels(q); else if(q.trim().length>1 && S.api){ switchMode('movies'); setTimeout(()=>{ document.getElementById('globalSearch').value=q; filterChannels(q); },60); } }
+function clearGlobalSearch(){ const g=document.getElementById('globalSearch'); g.value=''; filterChannels(''); g.focus(); }
+function setSearchPh(mode){ const g=document.getElementById('globalSearch'); if(!g) return; g.placeholder = mode==='movies'?'ابحث عن فيلم... ولو بجزء من الاسم':mode==='series'?'ابحث عن مسلسل... ولو بجزء من الاسم':mode==='live'?'ابحث عن قناة...':'ابحث في الأفلام والمسلسلات...'; }
 
 function playCh(ch, url, type, idx){
   VS.highlight(idx); S.activeCh = ch; S.playUrl = url; S.playName = ch.name || 'قناة'; S.playType = 'live';
@@ -1638,7 +1680,7 @@ async function selectSeries(s, idx){
   epEl.style.display = 'block';
   epEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-dim)"><i class="fa-solid fa-spinner fa-spin"></i> جارِ جلب الحلقات...</div>';
   try{
-    const res = await axios.get(`${S.api}&action=get_series_info&series_id=${s.series_id}`);
+    const res = await cachedGet(`${S.api}&action=get_series_info&series_id=${s.series_id}`);
     epEl.innerHTML = '';
     const info = res.data;
     if(info.episodes && Object.keys(info.episodes).length){
@@ -1741,7 +1783,7 @@ function startPlayer(url, name, isLive){
   if(isHLS && typeof Hls !== 'undefined' && Hls.isSupported()){
     const cfg = _getHlsCfg(name);
     const h = new Hls(cfg);
-    _hlsInst = h;
+    _hlsInst = h; qHook(h, 'd');
     h.loadSource(rl(url));
     h.attachMedia(v);
 
@@ -1971,7 +2013,7 @@ function startMobilePlayer(url, name, isLive){
       fragLoadingMaxRetry: 8,
       levelLoadingMaxRetry: 8
     });
-    _mHlsInst = h;
+    _mHlsInst = h; qHook(h, 'm');
     h.loadSource(rl(url));
     h.attachMedia(v);
     h.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(()=>{}); });
@@ -2153,8 +2195,8 @@ async function loadPlaylist(dns, user, pass, label){
     animBar('live', 20, 400);
     const [ir, lr, lc] = await Promise.allSettled([
       axios.get(api),
-      axios.get(api + '&action=get_live_streams'),
-      axios.get(api + '&action=get_live_categories')
+      cachedGet(api + '&action=get_live_streams'),
+      cachedGet(api + '&action=get_live_categories')
     ]);
     S.allLive = lr.status === 'fulfilled' && Array.isArray(lr.value.data) ? lr.value.data : [];
     S.lCats = lc.status === 'fulfilled' && Array.isArray(lc.value.data) ? lc.value.data : [];
@@ -2171,8 +2213,8 @@ async function loadPlaylist(dns, user, pass, label){
 
     setTile('series', null, 'جلب المسلسلات...');
     const [sr, scr] = await Promise.allSettled([
-      axios.get(api + '&action=get_series'),
-      axios.get(api + '&action=get_series_categories')
+      cachedGet(api + '&action=get_series'),
+      cachedGet(api + '&action=get_series_categories')
     ]);
     S.allSeries = sr.status === 'fulfilled' && Array.isArray(sr.value.data) ? sr.value.data : [];
     S.sCats = scr.status === 'fulfilled' && Array.isArray(scr.value.data) ? scr.value.data : [];
@@ -2181,8 +2223,8 @@ async function loadPlaylist(dns, user, pass, label){
 
     setTile('movies', null, 'جلب الأفلام...');
     const [vr, vc] = await Promise.allSettled([
-      axios.get(api + '&action=get_vod_streams'),
-      axios.get(api + '&action=get_vod_categories')
+      cachedGet(api + '&action=get_vod_streams'),
+      cachedGet(api + '&action=get_vod_categories')
     ]);
     S.allMovies = vr.status === 'fulfilled' && Array.isArray(vr.value.data) ? vr.value.data : [];
     S.vCats = vc.status === 'fulfilled' && Array.isArray(vc.value.data) ? vc.value.data : [];
@@ -2620,6 +2662,102 @@ document.addEventListener("DOMContentLoaded", () => {
     loadDemo(0);
   }
 });
+</script>
+
+<script>
+/* ===== ذاكرة تخزين لمدة أسبوع (IndexedDB) ===== */
+const CACHE_TTL = 7*24*3600*1000;
+const _idb = (()=>{ let p=null; return ()=> p || (p = new Promise((res,rej)=>{ try{ const r=indexedDB.open('alameeere-fulllive',1); r.onupgradeneeded=()=>r.result.createObjectStore('c'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e)} })); })();
+function _cKey(u){ return String(u).replace(/password=[^&]*/,'p'); }
+async function cacheGet(k){ try{ const db=await _idb(); return await new Promise(r=>{ const q=db.transaction('c').objectStore('c').get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch{ return null; } }
+async function cachePut(k,v){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').put({t:Date.now(),d:v},k); }catch{} }
+async function cacheClear(){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').clear(); }catch{} }
+async function cachedGet(url){
+  const k=_cKey(url); const hit=await cacheGet(k);
+  if(hit && Date.now()-hit.t < CACHE_TTL && hit.d && (!Array.isArray(hit.d) || hit.d.length)) return {data:hit.d, cached:true};
+  try{
+    const r=await axios.get(url);
+    if(r && r.data && (typeof r.data==='object')) cachePut(k,r.data);
+    return r;
+  }catch(e){ if(hit && hit.d) return {data:hit.d, cached:true}; throw e; }
+}
+async function refreshData(){
+  await cacheClear(); toast('جارِ تحديث البيانات من السيرفر...', 'i');
+  if(typeof _lastDemo!=='undefined' && _lastDemo){ const d=_lastDemo; const m=S.mode; await loadPlaylist(d.dns,d.user,d.pass,d.name); if(m && m!=='home') switchMode(m); }
+}
+
+/* ===== البوسترات عبر وسيط صور https (مع ضغط وتخزين) ===== */
+function posterUrl(u, w){
+  u=String(u||'').trim(); if(!u) return '';
+  if(/^http:\/\//i.test(u) && location.protocol==='https:') return 'https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^http:\/\//i,''))+'&w='+(w||260)+'&output=webp&q=80';
+  return u;
+}
+
+/* ===== بحث سلس بجزء من الاسم مع توحيد الحروف العربية ===== */
+function normQ(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
+
+/* ===== الجودة الفعلية + قائمة الجودات ===== */
+function qInfo(h){ h=+h||0; if(h>=2000) return ['4K','q4k']; if(h>=1000) return ['FHD','']; if(h>=700) return ['HD','qhd']; if(h>0) return ['SD','qsd']; return ['','']; }
+function showRealQ(v, which){
+  const el=document.getElementById(which==='m'?'mobRealQ':'realQ'); if(!el||!v) return;
+  const w=v.videoWidth, h=v.videoHeight; if(!h){ el.style.display='none'; return; }
+  const [t,c]=qInfo(h);
+  el.innerHTML=`<i class="fa-solid fa-display"></i> الجودة الفعلية: ${w}×${h} <b class="${c}">${t}</b>`;
+  el.style.display='inline-flex';
+  const cq=document.getElementById('ctrlQuality'); if(cq && which==='d') cq.textContent=h+'p '+t;
+  document.querySelectorAll('.qbtn .qlbl').forEach(x=>x.textContent=h+'p');
+}
+['mainVideo','mobileVideo'].forEach((id)=>{ const v=document.getElementById(id); if(!v) return; const w=id==='mobileVideo'?'m':'d';
+  ['loadedmetadata','resize','playing'].forEach(ev=>v.addEventListener(ev,()=>showRealQ(v,w))); });
+const _qLv={d:[],m:[]};
+function qHook(h, which){
+  _qLv[which]=[];
+  h.on(Hls.Events.MANIFEST_PARSED,(e,d)=>{ _qLv[which]=(d&&d.levels)||[]; updateQBtn(); });
+  h.on(Hls.Events.LEVEL_SWITCHED,()=>{ const v=document.getElementById(which==='m'?'mobileVideo':'mainVideo'); setTimeout(()=>showRealQ(v,which),400); });
+}
+function _baseName(n){ return normQ(String(n||'').replace(/\b(4k|uhd|fhd|full ?hd|hd|sd|hevc|h\.?265|h\.?264|1080p?|720p?|480p?|360p?|low|high|backup|raw|vip|50fps|60fps)\b/gi,' ').replace(/[\(\)\[\]]/g,' ')); }
+function _siblings(){
+  if(S.playType!=='live' || !S.activeCh || !Array.isArray(S.allLive)) return [];
+  const b=_baseName(S.activeCh.name); if(!b) return [];
+  const pref=S.allLive.filter(c=>c.category_id==S.activeCh.category_id && _baseName(c.name)===b);
+  return pref.length>1 ? pref.slice(0,12) : [];
+}
+function _curQWhich(){ return isMob()?'m':'d'; }
+function updateQBtn(){
+  const lv=_qLv[_curQWhich()]||[]; const has = lv.length>1 || _siblings().length>1;
+  ['piQ','mobPiQ'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display=has?'':'none'; });
+}
+function openQualityMenu(){
+  const which=_curQWhich(); const h= which==='m'?_mHlsInst:_hlsInst; const lv=_qLv[which]||[]; const sib=_siblings();
+  const box=document.createElement('div'); box.className='qsheet';
+  let html='<div class="qsheet-box"><h4><i class="fa-solid fa-sliders"></i> اختر الجودة</h4>';
+  if(lv.length>1 && h){
+    const cur=h.autoLevelEnabled?-1:h.currentLevel;
+    html+='<small>جودات هذا البث</small>';
+    html+=`<button class="qopt ${cur===-1?'on':''}" data-l="-1"><span>تلقائي</span><span>حسب سرعة النت</span></button>`;
+    lv.map((l,i)=>({l,i})).sort((a,b)=>(b.l.height||0)-(a.l.height||0)).forEach(({l,i})=>{
+      const [t]=qInfo(l.height); html+=`<button class="qopt ${cur===i?'on':''}" data-l="${i}"><span>${l.height?l.height+'p':'مستوى '+(i+1)} ${t}</span><span>${l.bitrate?Math.round(l.bitrate/1000)+' kbps':''}</span></button>`;
+    });
+  }
+  if(sib.length>1){
+    html+='<small>نسخ أخرى من القناة</small>';
+    sib.forEach((c,i)=>{ const nm=cleanName(c.name); html+=`<button class="qopt ${c===S.activeCh?'on':''}" data-s="${i}"><span style="unicode-bidi:plaintext">${nm}</span><span>${qBadge(c.name)||''}</span></button>`; });
+  }
+  html+='</div>'; box.innerHTML=html;
+  box.addEventListener('click',ev=>{
+    const b=ev.target.closest('.qopt'); if(!b){ if(ev.target===box) box.remove(); return; }
+    if(b.dataset.l!==undefined && h){ const l=+b.dataset.l; if(l<0){ h.currentLevel=-1; h.nextLevel=-1; } else { h.currentLevel=l; } toast('تم تغيير الجودة','s'); }
+    else if(b.dataset.s!==undefined){ const c=sib[+b.dataset.s]; const ext=getStreamExt(); const idx=(VS.items||[]).indexOf(c); playCh(c, `${S.origin}/live/${S.user}/${S.pass}/${c.stream_id}.${ext}`, 'live', idx); }
+    box.remove();
+  });
+  document.body.appendChild(box);
+}
+// حدّث زر الجودة عند تشغيل أي قناة/فيلم
+(function(){ const _pc=window.playCh, _pm=window.playMovie, _pe=window.playEpisode;
+  if(_pc) window.playCh=function(){ document.querySelectorAll('.real-q').forEach(e=>e.style.display='none'); document.querySelectorAll('.qbtn .qlbl').forEach(x=>x.textContent='الجودة'); const r=_pc.apply(this,arguments); setTimeout(updateQBtn,50); return r; };
+  if(_pm) window.playMovie=function(){ document.querySelectorAll('.real-q').forEach(e=>e.style.display='none'); const r=_pm.apply(this,arguments); setTimeout(updateQBtn,50); return r; };
+  if(_pe) window.playEpisode=function(){ document.querySelectorAll('.real-q').forEach(e=>e.style.display='none'); const r=_pe.apply(this,arguments); setTimeout(updateQBtn,50); return r; };
+})();
 </script>
 </body>
 </html>
