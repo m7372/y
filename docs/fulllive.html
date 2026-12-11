@@ -28,9 +28,9 @@ const DEMOS = [
 </script>
 <script>
 // تمرير سيرفرات http عبر وسيط Alameeere حتى تشتغل على صفحة https
-const RELAY_BASE = 'https://alameeere-unified-api.onrender.com/relay/?url=';
-// بيانات السيرفر (player_api) تمر أولاً عبر Cloudflare Worker لأنه أسرع وأثبت، ثم وسيط Render كاحتياط
-const API_PROXIES = ['https://h.m737217130.workers.dev/?url=', RELAY_BASE];
+const RELAY_BASE = 'https://y.m737217130.workers.dev/?url=';
+// البروكسي y هو الأساسي للبيانات والبث، وWorker h ثم Render احتياط للبيانات
+const API_PROXIES = [RELAY_BASE, 'https://h.m737217130.workers.dev/?url=', 'https://alameeere-unified-api.onrender.com/relay/?url='];
 function rl(u){ u = String(u||''); return (location.protocol === 'https:' && /^http:\/\//i.test(u)) ? RELAY_BASE + encodeURIComponent(u) : u; }
 if (window.axios) {
   axios.defaults.timeout = 45000;
@@ -689,6 +689,153 @@ body.cinema-mode{background:#000;overflow:hidden}
   .vip-episode-list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 [data-tab="vip"]{display:none!important}
+/* ============================================================
+   تصميم AlameeereFullLive الجديد — أنيق وبسيط
+   ============================================================ */
+:root{
+  --bg:#07090f;--acc:#f5c451;--acc2:#d99a1e;--acc-glow:rgba(245,196,81,.35);--acc-soft:rgba(245,196,81,.12);
+  --card:#10141f;--card2:#151b29;--stroke:rgba(255,255,255,.07);--stroke-hi:rgba(245,196,81,.45);
+  --text-dim:#6b7590;--text-sub:#a3abc2;--border:rgba(255,255,255,.07);--border-hi:rgba(245,196,81,.45);--sel:rgba(245,196,81,.12);
+  --nav-h:60px;
+}
+body{font-family:'Tajawal',sans-serif;letter-spacing:0}
+.app-bg{background:radial-gradient(900px 500px at 85% -10%,rgba(245,196,81,.10),transparent 60%),radial-gradient(700px 500px at 0% 10%,rgba(80,110,255,.07),transparent 60%),var(--bg)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:6px}
+
+/* الشريط العلوي */
+.top-nav{background:rgba(7,9,15,.82)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--stroke)!important;box-shadow:none!important}
+.brand{font-size:17px!important;gap:10px!important}
+.brand .dim{color:var(--text-dim)!important;font-weight:600!important}
+.main-tab{border-radius:999px!important;font-weight:800!important;transition:.2s}
+.main-tab.active{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#1a1204!important;box-shadow:0 6px 20px rgba(245,196,81,.25)!important}
+.main-tab.active .nav-live-pulse{background:#1a1204!important}
+
+/* الشريط السفلي */
+.bottom-nav{background:rgba(9,11,18,.92)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--stroke)!important;padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav button{font-weight:800!important;color:var(--text-dim)!important;gap:4px!important;position:relative}
+.bottom-nav button.active{color:var(--acc)!important}
+.bottom-nav button.active::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--acc);box-shadow:0 0 12px var(--acc-glow)}
+
+/* شريط البحث والأقسام */
+.sub-header-bar{background:transparent!important;border-bottom:1px solid var(--stroke)!important;gap:8px!important;padding:10px 12px!important}
+.sub-nav-btn{border-radius:999px!important;font-weight:800!important;padding:8px 14px!important}
+.sub-nav-btn.active{background:var(--acc-soft)!important;color:var(--acc)!important}
+#mobCatBtn{background:var(--card2)!important;border:1px solid var(--stroke)!important;color:var(--text)!important}
+.live-search-box{flex:1;background:var(--card)!important;border:1px solid var(--stroke)!important;border-radius:999px!important;padding:9px 14px!important;transition:.2s}
+.live-search-box:focus-within{border-color:var(--stroke-hi)!important;box-shadow:0 0 0 4px rgba(245,196,81,.08)}
+.live-search-box input{font-size:14px!important;font-weight:600}
+
+/* الرئيسية */
+#homePanel{max-width:980px;margin:0 auto;padding:18px 14px 30px!important}
+.hero-eyebrow{letter-spacing:.18em!important;font-size:10px!important;justify-content:center}
+.hero-title{font-family:'Cairo',sans-serif;font-size:clamp(1.8rem,7vw,2.8rem)!important;line-height:1.2}
+.hero-title .accent{background:linear-gradient(135deg,#ffe29a,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+.hero-sub{margin-bottom:18px!important}
+.disclaimer-box{display:none!important}
+.demo-pl-label{color:var(--text-sub)!important;font-weight:800!important;font-size:13px!important;font-family:'Tajawal',sans-serif!important;letter-spacing:0!important;white-space:nowrap}
+.demo-pl-section{width:100%}
+.demo-pl-list > *{background:var(--card)!important;border:1px solid var(--stroke)!important;border-radius:18px!important}
+.ls-expiry{font-family:'Tajawal',sans-serif!important;font-size:12px!important;background:var(--card);border:1px solid var(--stroke);padding:6px 12px;border-radius:999px}
+.ls-grid{gap:12px!important}
+.ls-tile,.ls-side-btn{background:linear-gradient(160deg,var(--card2),var(--card))!important;border:1px solid var(--stroke)!important;border-radius:20px!important;transition:transform .2s,border-color .2s,box-shadow .2s!important}
+.ls-tile:hover,.ls-side-btn:hover{border-color:var(--stroke-hi)!important;transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.35)!important}
+.ls-tile:active,.ls-side-btn:active{transform:scale(.97)}
+.tile-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-size:22px!important}
+.live-tile .tile-icon{width:64px;height:64px;font-size:28px!important;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1204}
+.tile-count{font-family:'Tajawal',sans-serif!important;font-weight:900!important;color:#fff!important}
+.tile-label{color:var(--text-sub)!important;font-weight:700!important}
+.tile-status{font-family:'Tajawal',sans-serif!important;text-transform:none!important}
+.ls-side-btn{justify-content:center}
+
+/* قائمة القنوات */
+#chPanel{background:transparent!important}
+.ch-header{border:0!important;padding:12px 14px 6px!important;background:transparent!important}
+.ch-header-title{font-size:16px!important;font-weight:900!important;color:#fff!important}
+.ch-count{background:var(--acc-soft);color:var(--acc)!important;border-radius:999px;padding:3px 10px;font-weight:800;font-family:'Tajawal',sans-serif!important}
+.ch-search{display:none!important}
+.ch-item{height:64px;margin:0 10px;padding:0 12px!important;gap:12px!important;border:0!important;border-radius:16px;transition:background .15s}
+.ch-item:hover{background:rgba(255,255,255,.04)!important}
+.ch-item.active{background:var(--acc-soft)!important;box-shadow:inset 0 0 0 1px var(--stroke-hi)}
+.ch-num{display:none!important}
+.ch-logo{width:46px!important;height:46px!important;border-radius:12px!important;object-fit:contain!important;background:#fff1!important;border:1px solid var(--stroke)!important;padding:4px}
+.ch-name{unicode-bidi:plaintext;text-align:right;font-size:14px!important;font-weight:800!important;color:#eef1f8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-info{min-width:0;flex:1}
+.ch-sub{font-family:'Tajawal',sans-serif!important;font-size:11px!important;color:var(--text-dim)!important;display:flex;gap:6px;align-items:center;margin-top:3px}
+.q-badge{font-size:10px;font-weight:900;padding:1px 7px;border-radius:6px;background:#ffffff12;color:var(--text-sub)}
+.q-badge.q4k{background:linear-gradient(135deg,#a78bfa,#6d28d9);color:#fff}
+.q-badge.qfhd{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1204}
+.q-badge.qhd{background:#3b82f633;color:#93c5fd}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
+.ch-play{color:var(--text-dim);font-size:13px;opacity:.6}
+.ch-item.active .ch-play{color:var(--acc);opacity:1}
+
+/* البوسترات */
+.media-card{background:transparent!important;border:0!important;border-radius:14px!important;box-shadow:none!important}
+.media-poster-wrap{border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.4);border:1px solid var(--stroke)}
+.media-card:hover .media-poster-wrap{border-color:var(--stroke-hi)}
+.media-card.active .media-poster-wrap{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.media-poster{transition:transform .35s}
+.media-card:hover .media-poster{transform:scale(1.05)}
+.media-title{unicode-bidi:plaintext;font-size:12px!important;font-weight:800!important;color:#e7eaf3!important;padding:7px 2px 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+/* التصنيفات */
+.cat-header{font-weight:900!important;color:#fff!important}
+#catList > *,#catListMob > *{border-radius:12px!important;margin:2px 8px!important;border:0!important;font-weight:700!important}
+.cat-drawer-panel{background:#0b0e16!important;border-left:1px solid var(--stroke)!important;border-radius:22px 0 0 22px}
+.cat-search input,#catSearch,#catSearchMob{background:var(--card)!important;border:1px solid var(--stroke)!important;border-radius:999px!important;padding:9px 14px!important}
+
+/* مشغل الكمبيوتر */
+.player-area{border-radius:20px;overflow:hidden;margin:12px;border:1px solid var(--stroke)}
+#playerControls{background:linear-gradient(transparent,rgba(0,0,0,.85))!important;border:0!important}
+.ctrl-btn{border-radius:12px!important;background:rgba(255,255,255,.08)!important;border:0!important;color:#fff!important}
+.ctrl-play{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#1a1204!important;border-radius:50%!important}
+.ctrl-progress-fill,.tile-bar{background:linear-gradient(90deg,var(--acc2),var(--acc))!important}
+.player-info{background:transparent!important;border:0!important;padding:4px 16px 14px!important}
+.pi-name{font-size:17px!important;font-weight:900!important}
+.pi-meta{font-family:'Tajawal',sans-serif!important;font-size:12px!important;color:var(--text-sub)!important;margin-bottom:12px!important}
+.pi-actions{gap:8px!important}
+.pibtn{background:var(--card2)!important;border:1px solid var(--stroke)!important;color:#e7eaf3!important;border-radius:999px!important;padding:8px 14px!important;font-size:12px!important;font-weight:800!important;transition:.15s}
+.pibtn:hover{border-color:var(--stroke-hi)!important;color:var(--acc)!important}
+.pibtn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#1a1204!important;border:0!important}
+#bufferSpinner .fill{stroke:var(--acc)!important}
+.retry-btn{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#1a1204!important;border:0!important;border-radius:999px!important;font-weight:900!important}
+
+/* مشغل الجوال */
+#mobilePlayerOverlay{background:#05060a!important;overflow-y:auto;animation:mpIn .25s ease}
+@keyframes mpIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.mob-player-bar{position:sticky;top:0;z-index:3;background:rgba(5,6,10,.9)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0!important;padding:calc(10px + env(safe-area-inset-top)) 12px 10px!important}
+.mob-back-btn{width:40px;height:40px;border-radius:50%!important;padding:0!important;font-size:0!important;background:var(--card2)!important;border:1px solid var(--stroke)!important;display:grid;place-items:center}
+.mob-back-btn::before{content:"\f054";font-family:"Font Awesome 6 Free";font-weight:900;font-size:15px;color:#fff}
+.mob-player-title{font-size:15px!important;font-weight:900!important}
+.mob-player-area{flex:none!important;width:100%;aspect-ratio:16/9;background:#000!important;position:sticky;top:60px;z-index:2;box-shadow:0 16px 30px rgba(0,0,0,.5)}
+.mob-player-area .player-placeholder{color:var(--text-sub)}
+#mobilePlayerInfo{padding:16px!important}
+#mobilePlayerInfo .pi-actions{display:grid!important;grid-template-columns:repeat(4,1fr)}
+#mobilePlayerInfo .pibtn{flex-direction:column;justify-content:center;padding:10px 4px!important;border-radius:16px!important;font-size:11px!important}
+.zap-row{display:flex;gap:10px;margin-bottom:12px}
+.zap-row .pibtn{flex:1;justify-content:center;flex-direction:row!important;padding:12px!important;font-size:13px!important}
+.ep-panel{padding:0 12px 20px!important;background:transparent!important}
+
+/* نوافذ */
+.settings-dialog{background:#0d111b!important;border:1px solid var(--stroke)!important;border-radius:24px!important}
+.settings-apply{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#1a1204!important;border-radius:999px!important;font-weight:900!important}
+#tc > *{border-radius:14px!important;backdrop-filter:blur(10px)}
+
+@media(max-width:768px){
+  .main-tabs{display:none!important}
+  .nav-inner{justify-content:flex-start!important}
+  .ls-grid{grid-template-columns:1fr 1fr 1fr!important}
+  .ls-tile.live-tile{grid-column:1/4!important;flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;padding:18px!important;min-height:auto!important;text-align:right}
+  .ls-tile.live-tile .tile-bar-wrap,.ls-tile.live-tile .tile-status{position:absolute;bottom:10px;left:18px;width:auto}
+  .ls-tile.live-tile .tile-bar-wrap{display:none}
+  .ls-tile{padding:14px 8px!important;min-height:auto!important}
+  .ls-tile .tile-count{font-size:16px!important}
+  .ls-sidebar{grid-column:1/4!important}
+  .ls-side-btn{flex:1;padding:12px 8px!important}
+  #tile-playlist{display:none!important}
+  .hero-sub{display:none}
+}
+@media(min-width:769px){ .ch-item{margin:0 8px} }
 </style>
 </head>
 <body>
@@ -1006,9 +1153,10 @@ body.cinema-mode{background:#000;overflow:hidden}
   <div class="player-info" id="mobilePlayerInfo" style="display:none;">
     <div class="pi-name" id="mobPiName">—</div>
     <div class="pi-meta" id="mobPiMeta"></div>
+    <div class="zap-row" id="mobZap"><button class="pibtn" onclick="zap(-1)"><i class="fa-solid fa-chevron-right"></i> السابق</button><button class="pibtn primary" onclick="zap(1)">التالي <i class="fa-solid fa-chevron-left"></i></button></div>
     <div class="pi-actions">
       <button class="pibtn" id="mobPiFav" onclick="toggleFavCurrent()">☆ مفضلة</button>
-      <button class="pibtn" onclick="copyCurrentUrl()">⎘ نسخ الرابط</button>
+      <button class="pibtn" onclick="copyCurrentUrl()">⎘ نسخ</button>
       <button class="pibtn" onclick="openVLCCurrent()">▶ VLC</button>
       <button class="pibtn" onclick="openMXCurrent()">▶ MX</button>
     </div>
@@ -1179,6 +1327,15 @@ function openMobilePlayer(name){
   document.getElementById('mobPlayerTitle').textContent = name || 'المشغل';
   document.getElementById('mobilePlayerOverlay').classList.add('open');
 }
+
+function cleanName(n){ n=String(n||'قناة'); return n.replace(/[•✬●★☆▶◀|\-]{2,}/g,' ').replace(/^[\s\-•✬●|]+|[\s\-•✬●|]+$/g,'').replace(/\s{2,}/g,' ').replace(/</g,'&lt;') || 'قناة'; }
+function qBadge(n){ n=String(n||'').toUpperCase(); if(/\b(4K|UHD)\b/.test(n)) return '<span class="q-badge q4k">4K</span>'; if(/\bFHD\b|1080/.test(n)) return '<span class="q-badge qfhd">FHD</span>'; if(/\bHD\b|720/.test(n)) return '<span class="q-badge qhd">HD</span>'; if(/\bSD\b/.test(n)) return '<span class="q-badge">SD</span>'; return ''; }
+function zap(dir){
+  const list = VS.items || []; if(!list.length || !S.activeCh) return;
+  let i = list.indexOf(S.activeCh); if(i < 0) return;
+  i = (i + dir + list.length) % list.length;
+  const el = VS._build(list[i], i); el.onclick && el.onclick();
+}
 function closeMobilePlayer(){ 
   document.getElementById('mobilePlayerOverlay').classList.remove('open');
   stopMobilePlayer();
@@ -1211,14 +1368,14 @@ const VS = {
   init(container, items, mode){
     this.destroy();
     this.container = container; this.items = items; this.mode = mode;
-    this.cols = mode === 'live' ? 1 : 2;
-    this.pad = mode === 'live' ? 0 : 8;
-    this.colGap = mode === 'live' ? 0 : 8;
+    this.cols = mode === 'live' ? 1 : (container.clientWidth >= 900 ? 5 : container.clientWidth >= 600 ? 4 : 3);
+    this.pad = mode === 'live' ? 0 : 12;
+    this.colGap = mode === 'live' ? 0 : 12;
     if(mode !== 'live'){
       const w = (container.clientWidth - this.pad*2 - this.colGap) / this.cols;
-      this.rowH = Math.round(w * 1.48) + 32;
+      this.rowH = Math.round(w * 1.48) + 30;
     } else {
-      this.rowH = 52;
+      this.rowH = 66;
     }
     const rows = Math.ceil(items.length / this.cols);
     const totalH = rows * this.rowH + (mode !== 'live' ? (rows - 1)*this.colGap : 0);
@@ -1261,12 +1418,13 @@ const VS = {
       const el = this._build(this.items[i], i);
       el.dataset.vi = i;
       if(this.mode === 'live'){
-        el.style.cssText += `;position:absolute;top:${row*this.rowH}px;left:0;right:0;`;
+        el.style.cssText += `;position:absolute;top:${row*this.rowH+4}px;left:0;right:0;`;
       } else {
-        const colW = `calc(50% - ${this.pad + this.colGap/2}px)`;
-        const left = col === 0 ? this.pad + 'px' : `calc(50% + ${this.colGap/2}px)`;
+        const W = this.container.clientWidth;
+        const cw = (W - this.pad*2 - this.colGap*(this.cols-1)) / this.cols;
+        const right = this.pad + col * (cw + this.colGap);
         const top = row * (this.rowH + this.colGap) + this.pad;
-        el.style.cssText += `;position:absolute;top:${top}px;left:${left};width:${colW};`;
+        el.style.cssText += `;position:absolute;top:${top}px;right:${right}px;width:${cw}px;`;
       }
       this.inner.appendChild(el);
     }
@@ -1281,8 +1439,9 @@ const VS = {
       d.className = 'ch-item';
       d.innerHTML = `
         <span class="ch-num">${item.num || idx+1}</span>
-        <img class="ch-logo" src="${logo}" onerror="this.src='https://ui-avatars.com/api/?name=TV&background=0d1525&color=ffd400&size=64'" loading="lazy"/>
-        <div class="ch-info"><div class="ch-name">${item.name || 'قناة'}</div><div class="ch-sub">ID: ${item.stream_id}</div></div>
+        <img class="ch-logo" src="${logo}" onerror="this.src='https://ui-avatars.com/api/?name=TV&background=151b29&color=f5c451&size=64'" loading="lazy"/>
+        <div class="ch-info"><div class="ch-name">${cleanName(item.name)}</div><div class="ch-sub"><span class="live-dot"></span>مباشر ${qBadge(item.name)}</div></div>
+        <i class="fa-solid fa-play ch-play"></i>
       `;
       d.onclick = () => playCh(item, surl, 'live', idx);
       return d;
@@ -1426,17 +1585,17 @@ function onGlobalSearch(q){ if(S.mode !== 'home') filterChannels(q); }
 
 function playCh(ch, url, type, idx){
   VS.highlight(idx); S.activeCh = ch; S.playUrl = url; S.playName = ch.name || 'قناة'; S.playType = 'live';
-  if(isMob()){
+  if(isMob()){ document.getElementById('mobZap').style.display='';
     openMobilePlayer(ch.name);
     document.getElementById('mobilePlayerInfo').style.display = 'block';
     document.getElementById('mobPiName').textContent = ch.name || 'قناة';
-    document.getElementById('mobPiMeta').textContent = `ID: ${ch.stream_id} | بث مباشر`;
+    document.getElementById('mobPiMeta').textContent = '● بث مباشر';
     document.getElementById('mobileEpPanel').style.display = 'none';
     updateFavBtn('l' + ch.stream_id);
     startMobilePlayer(url, ch.name, true);
   } else {
     document.getElementById('piName').textContent = ch.name || 'قناة';
-    document.getElementById('piMeta').textContent = `ID: ${ch.stream_id} | بث مباشر`;
+    document.getElementById('piMeta').textContent = '● بث مباشر';
     updateFavBtn('l' + ch.stream_id);
     document.getElementById('playerInfo').style.display = 'block';
     document.getElementById('epPanel').style.display = 'none';
@@ -1446,7 +1605,7 @@ function playCh(ch, url, type, idx){
 
 function playMovie(m, url, idx){
   VS.highlight(idx); S.activeCh = m; S.playUrl = url; S.playName = m.name || 'فيلم'; S.playType = 'movie';
-  if(isMob()){
+  if(isMob()){ document.getElementById('mobZap').style.display='none';
     openMobilePlayer(m.name);
     document.getElementById('mobilePlayerInfo').style.display = 'block';
     document.getElementById('mobPiName').textContent = m.name || 'فيلم';
@@ -1467,7 +1626,7 @@ function playMovie(m, url, idx){
 async function selectSeries(s, idx){
   VS.highlight(idx); S.activeCh = s; S.playUrl = ''; S.playName = s.name || 'مسلسل'; S.playType = 'series';
   const mob = isMob();
-  if(mob) openMobilePlayer(s.name);
+  if(mob){ openMobilePlayer(s.name); document.getElementById('mobZap').style.display='none'; }
   const epEl = mob ? document.getElementById('mobileEpPanel') : document.getElementById('epPanel');
   const piName = mob ? document.getElementById('mobPiName') : document.getElementById('piName');
   const piMeta = mob ? document.getElementById('mobPiMeta') : document.getElementById('piMeta');
