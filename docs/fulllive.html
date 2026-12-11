@@ -51,6 +51,57 @@ if (window.axios) {
   });
 }
 </script>
+<script>
+/* ===== ذاكرة تخزين لمدة أسبوع (IndexedDB) ===== */
+const CACHE_TTL = 7*24*3600*1000;
+const _idb = (()=>{ let p=null; return ()=> p || (p = new Promise((res,rej)=>{ try{ const r=indexedDB.open('alameeere-fulllive',1); r.onupgradeneeded=()=>r.result.createObjectStore('c'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e)} })); })();
+function _cKey(u){ return String(u).replace(/password=[^&]*/,'p'); }
+async function cacheGet(k){ try{ const db=await _idb(); return await new Promise(r=>{ const q=db.transaction('c').objectStore('c').get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch{ return null; } }
+async function cachePut(k,v){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').put({t:Date.now(),d:v},k); }catch{} }
+async function cacheClear(){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').clear(); }catch{} }
+async function cachedGet(url){
+  const k=_cKey(url); const hit=await cacheGet(k);
+  if(hit && Date.now()-hit.t < CACHE_TTL && hit.d && (!Array.isArray(hit.d) || hit.d.length)) return {data:hit.d, cached:true};
+  try{
+    const r=await axios.get(url);
+    if(r && r.data && (typeof r.data==='object')) cachePut(k,r.data);
+    return r;
+  }catch(e){ if(hit && hit.d) return {data:hit.d, cached:true}; throw e; }
+}
+async function refreshData(){
+  await cacheClear(); toast('جارِ تحديث البيانات من السيرفر...', 'i');
+  if(typeof _lastDemo!=='undefined' && _lastDemo){ const d=_lastDemo; const m=S.mode; await loadPlaylist(d.dns,d.user,d.pass,d.name); if(m && m!=='home') switchMode(m); }
+}
+
+
+const FL_DATA_VER = '20261211';
+function expandData(d){
+  if(!d || !Array.isArray(d.r)) return {items:[], cats:[]};
+  const f = d.f, p = d.p || [], ic = d.icon, ii = f.indexOf(ic);
+  const items = new Array(d.r.length);
+  for(let k=0;k<d.r.length;k++){
+    const row = d.r[k], o = {};
+    for(let j=0;j<f.length;j++){
+      let v = row[j];
+      if(j === ii && v){ const s = v.indexOf('|'); v = (p[+v.slice(0,s)]||'') + v.slice(s+1); }
+      if(v !== '') o[f[j]] = v;
+    }
+    items[k] = o;
+  }
+  return {items, cats: d.cats || []};
+}
+/* ===== البوسترات عبر وسيط صور https (مع ضغط وتخزين) ===== */
+function posterUrl(u, w){
+  u=String(u||'').trim(); if(!u) return '';
+  u=u.replace(/^https?:\/\/image\.tmdb\.org\/t\/p\/[^/]+\//i,'https://image.tmdb.org/t/p/w185/');
+  if(/^http:\/\//i.test(u) && location.protocol==='https:') return 'https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^http:\/\//i,''))+'&w='+(w||260)+'&output=webp&q=80';
+  return u;
+}
+
+/* ===== بحث سلس بجزء من الاسم مع توحيد الحروف العربية ===== */
+function normQ(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
+
+</script>
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
 
@@ -2191,55 +2242,44 @@ async function loadPlaylist(dns, user, pass, label){
   });
 
   try{
-    setTile('live', null, 'مصادقة السيرفر...');
-    animBar('live', 20, 400);
-    const [ir, lr, lc] = await Promise.allSettled([
-      axios.get(api),
-      cachedGet(api + '&action=get_live_streams'),
-      cachedGet(api + '&action=get_live_categories')
-    ]);
-    S.allLive = lr.status === 'fulfilled' && Array.isArray(lr.value.data) ? lr.value.data : [];
-    S.lCats = lc.status === 'fulfilled' && Array.isArray(lc.value.data) ? lc.value.data : [];
-    
+    setTile('live', null, 'جارِ التحميل...');
+    ['live','sports','movies','series'].forEach(id => animBar(id, 30, 300));
+    const useStatic = /foxbleu\.org:8789/i.test(origin) && user === 'ludovic';
     const sKw = ['sport','football','soccer','bein','ssc','nba','رياضة','كرة'];
-    const sc = S.allLive.filter(ch => {
-      const n = (ch.name||'').toLowerCase();
-      return sKw.some(k => n.includes(k));
-    }).length;
-    
-    setTile('live', S.allLive.length, '✓ تم');
-    setTile('sports', sc, 'قنوات رياضية');
-    animBar('live', 100, 500); animBar('sports', 100, 500);
-
-    setTile('series', null, 'جلب المسلسلات...');
-    const [sr, scr] = await Promise.allSettled([
-      cachedGet(api + '&action=get_series'),
-      cachedGet(api + '&action=get_series_categories')
-    ]);
-    S.allSeries = sr.status === 'fulfilled' && Array.isArray(sr.value.data) ? sr.value.data : [];
-    S.sCats = scr.status === 'fulfilled' && Array.isArray(scr.value.data) ? scr.value.data : [];
-    setTile('series', S.allSeries.length, '✓ تم');
-    animBar('series', 100, 500);
-
-    setTile('movies', null, 'جلب الأفلام...');
-    const [vr, vc] = await Promise.allSettled([
-      cachedGet(api + '&action=get_vod_streams'),
-      cachedGet(api + '&action=get_vod_categories')
-    ]);
-    S.allMovies = vr.status === 'fulfilled' && Array.isArray(vr.value.data) ? vr.value.data : [];
-    S.vCats = vc.status === 'fulfilled' && Array.isArray(vc.value.data) ? vc.value.data : [];
-    setTile('movies', S.allMovies.length, '✓ تم');
-    animBar('movies', 100, 500);
-    setTile('playlist', 'M3U', 'جاهزة');
-    animBar('playlist', 100, 500);
-
+    // كل الطلبات بالتوازي: كل قسم يظهر فور وصوله
+    const irP = axios.get(api).catch(e => ({error:e}));
+    const getSec = async (key, act, catAct) => {
+      if(useStatic){
+        try{ const r = await cachedGet(`data/${key}.json?v=${FL_DATA_VER}`); const x = expandData(r.data); if(x.items.length) return x; }catch(e){}
+      }
+      const [lr, lc] = await Promise.allSettled([cachedGet(api + '&action=' + act), cachedGet(api + '&action=' + catAct)]);
+      return { items: lr.status==='fulfilled' && Array.isArray(lr.value.data) ? lr.value.data : [], cats: lc.status==='fulfilled' && Array.isArray(lc.value.data) ? lc.value.data : [] };
+    };
+    const liveP = getSec('live','get_live_streams','get_live_categories').then(x => {
+      S.allLive = x.items; S.lCats = x.cats;
+      const sc = S.allLive.filter(ch => { const n = (ch.name||'').toLowerCase(); return sKw.some(k => n.includes(k)); }).length;
+      setTile('live', S.allLive.length, '✓ تم'); setTile('sports', sc, 'قنوات رياضية');
+      animBar('live', 100, 400); animBar('sports', 100, 400);
+      document.getElementById('navLive').disabled = !S.allLive.length;
+    });
+    const movP = getSec('movies','get_vod_streams','get_vod_categories').then(x => {
+      S.allMovies = x.items; S.vCats = x.cats;
+      setTile('movies', S.allMovies.length, '✓ تم'); animBar('movies', 100, 400);
+      document.getElementById('navMovies').disabled = !S.allMovies.length;
+    });
+    const serP = getSec('series','get_series','get_series_categories').then(x => {
+      S.allSeries = x.items; S.sCats = x.cats;
+      setTile('series', S.allSeries.length, '✓ تم'); animBar('series', 100, 400);
+      document.getElementById('navSeries').disabled = !S.allSeries.length;
+    });
+    setTile('playlist', 'M3U', 'جاهزة'); animBar('playlist', 100, 500);
+    const [ir] = await Promise.all([irP.then(v => v.error ? {status:'rejected'} : {status:'fulfilled', value:v}), liveP, movP, serP]);
     const inf = ir.status === 'fulfilled' ? ir.value.data : null;
     if(inf && inf.user_info){
       const ui = inf.user_info;
       const exp = ui.exp_date ? new Date(ui.exp_date*1000).toLocaleDateString('ar-EG', {day:'2-digit', month:'long', year:'numeric'}) : 'غير محدد';
       document.getElementById('lsExpiry').textContent = exp;
     }
-    ['navLive','navMovies','navSeries'].forEach(id => document.getElementById(id).disabled = false);
     toast('تم الاتصال بالسيرفر بنجاح', 's');
     if(!S.allLive.length && !S.allMovies.length && !S.allSeries.length) throw new Error('السيرفر لم يرجع بيانات');
   }catch(err){
@@ -2665,37 +2705,6 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
-/* ===== ذاكرة تخزين لمدة أسبوع (IndexedDB) ===== */
-const CACHE_TTL = 7*24*3600*1000;
-const _idb = (()=>{ let p=null; return ()=> p || (p = new Promise((res,rej)=>{ try{ const r=indexedDB.open('alameeere-fulllive',1); r.onupgradeneeded=()=>r.result.createObjectStore('c'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e)} })); })();
-function _cKey(u){ return String(u).replace(/password=[^&]*/,'p'); }
-async function cacheGet(k){ try{ const db=await _idb(); return await new Promise(r=>{ const q=db.transaction('c').objectStore('c').get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch{ return null; } }
-async function cachePut(k,v){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').put({t:Date.now(),d:v},k); }catch{} }
-async function cacheClear(){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').clear(); }catch{} }
-async function cachedGet(url){
-  const k=_cKey(url); const hit=await cacheGet(k);
-  if(hit && Date.now()-hit.t < CACHE_TTL && hit.d && (!Array.isArray(hit.d) || hit.d.length)) return {data:hit.d, cached:true};
-  try{
-    const r=await axios.get(url);
-    if(r && r.data && (typeof r.data==='object')) cachePut(k,r.data);
-    return r;
-  }catch(e){ if(hit && hit.d) return {data:hit.d, cached:true}; throw e; }
-}
-async function refreshData(){
-  await cacheClear(); toast('جارِ تحديث البيانات من السيرفر...', 'i');
-  if(typeof _lastDemo!=='undefined' && _lastDemo){ const d=_lastDemo; const m=S.mode; await loadPlaylist(d.dns,d.user,d.pass,d.name); if(m && m!=='home') switchMode(m); }
-}
-
-/* ===== البوسترات عبر وسيط صور https (مع ضغط وتخزين) ===== */
-function posterUrl(u, w){
-  u=String(u||'').trim(); if(!u) return '';
-  if(/^http:\/\//i.test(u) && location.protocol==='https:') return 'https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^http:\/\//i,''))+'&w='+(w||260)+'&output=webp&q=80';
-  return u;
-}
-
-/* ===== بحث سلس بجزء من الاسم مع توحيد الحروف العربية ===== */
-function normQ(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
-
 /* ===== الجودة الفعلية + قائمة الجودات ===== */
 function qInfo(h){ h=+h||0; if(h>=2000) return ['4K','q4k']; if(h>=1000) return ['FHD','']; if(h>=700) return ['HD','qhd']; if(h>0) return ['SD','qsd']; return ['','']; }
 function showRealQ(v, which){
