@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قرمزي</title>
+<style>
+:root{--bg:#0a0d14;--panel:#121926;--line:#243044;--gold:#eab308;--red:#dc2626;--txt:#f8fafc;--mut:#94a3b8;--ok:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0a0d14 80%,rgba(10,13,20,0));padding:12px 14px 8px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{flex:1;margin:0;font-size:20px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{color:var(--mut);font-weight:400;font-size:12px;margin-inline-start:6px}
+.ib{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;min-width:42px;height:42px;font-size:18px;cursor:pointer}
+.search{margin-top:10px;display:flex;gap:8px}
+.search input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 14px;font-size:15px;outline:none}
+.search input:focus{border-color:var(--gold)}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tab{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:14px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--gold);color:#111;border-color:var(--gold)}
+main{padding:4px 14px 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.card{position:relative;border-radius:12px;overflow:hidden;background:var(--panel);border:2px solid transparent;cursor:pointer;outline:none;padding:0;color:inherit;text-align:right;font:inherit}
+.card:focus,.card:hover{border-color:var(--gold);transform:scale(1.03)}
+.card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#1b2333}
+.card .t{padding:7px 8px 8px;font-size:12.5px;line-height:1.35;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:42px}
+.card .e{color:var(--gold);font-size:12px;padding:0 8px 8px;font-weight:700}
+.rib{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px}
+.hero{display:flex;gap:14px;align-items:flex-start;margin-top:4px}
+.hero img{width:120px;border-radius:12px;aspect-ratio:2/3;object-fit:cover;flex:none;background:#1b2333}
+.hero h2{margin:0 0 6px;font-size:19px;color:var(--gold)}
+.hero p{margin:0;color:#cbd5e1;font-size:13.5px;line-height:1.7}
+.actors{margin-top:10px;color:var(--mut);font-size:12.5px;line-height:1.6}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.sec h3{margin:0;font-size:16px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.ep{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px 4px;font-size:15px;font-weight:700;cursor:pointer;position:relative}
+.ep:focus,.ep:hover{border-color:var(--gold);outline:none}
+.ep.seen{border-color:#3b4a63;color:var(--mut)}
+.ep.seen::after{content:"●";position:absolute;top:3px;left:6px;font-size:8px;color:var(--gold)}
+.ep.last{background:#3a1212;border-color:var(--red)}
+.srv{display:flex;align-items:center;gap:12px;width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:13px 14px;margin-bottom:9px;cursor:pointer;text-align:right;font:inherit}
+.srv:focus,.srv:hover{border-color:var(--gold);outline:none}
+.srv .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#1b2333;font-size:19px;flex:none}
+.srv .n{font-weight:700;font-size:15px}
+.srv .s{color:var(--mut);font-size:12.5px;margin-top:3px;line-height:1.5}
+.srv .b{margin-inline-start:auto;flex:none;font-weight:800;font-size:13px;padding:6px 10px;border-radius:9px;background:#1b2333;color:var(--mut);white-space:nowrap}
+.b.q4K,.b.qFHD{background:var(--gold);color:#111}
+.b.qHD{background:#16a34a;color:#fff}
+.b.qSD{background:#475569;color:#fff}
+.b.best::before{content:"★ "}
+.srv.dead{opacity:.5}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:14px}
+.empty,.load{text-align:center;color:var(--mut);padding:40px 10px;font-size:14px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:r 1s linear infinite;margin:0 auto 12px}
+@keyframes r{to{transform:rotate(360deg)}}
+.err{color:#fca5a5}
+.retry{margin-top:12px}
+.frame{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+.frame .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel)}
+.frame .bar span{flex:1;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame iframe{flex:1;border:0;width:100%}
+.more{display:block;margin:16px auto 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="ib" id="back" aria-label="رجوع">→</button>
+    <h1 id="title">قرمزي <small>المسلسلات التركية</small></h1>
+  </div>
+  <div id="homeBar">
+    <div class="search"><input id="q" type="search" placeholder="ابحث عن مسلسل…" autocomplete="off"></div>
+    <div class="tabs"><button class="tab on" data-t="last">🆕 آخر الحلقات</button><button class="tab" data-t="all">📚 كل المسلسلات</button><button class="tab" data-t="cont">▶ تابع</button></div>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+(function(){
+var API='https://api.dfkz.site/krmzi/';
+var main=document.getElementById('main'),qEl=document.getElementById('q'),homeBar=document.getElementById('homeBar'),titleEl=document.getElementById('title');
+var cbs={},seq=0,stack=[],tab='last',cache={},PAGE=60;
+window.__kcb=function(id,ok,data){var f=cbs[id];delete cbs[id];if(f)f(ok,data);};
+function call(method,args){return new Promise(function(res,rej){var id='c'+(++seq);cbs[id]=function(ok,d){ok?res(d):rej(new Error(d||'خطأ'));};
+  if(window.K)K[method].apply(K,[id].concat(args));else{ // تجربة في المتصفح
+    if(method==='get')fetch(args[0]).then(function(r){return r.text();}).then(function(t){__kcb(id,true,t);},function(e){__kcb(id,false,e.message);});
+    else __kcb(id,true,JSON.stringify({ok:false,reason:'web'}));}
+});}
+function api(path){if(cache[path])return Promise.resolve(cache[path]);return call('get',[API+path]).then(function(t){var j=JSON.parse(t);if(j.status!=='ok')throw new Error(j.message||'رد غير متوقع');cache[path]=j;return j;});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function img(u){return u?String(u).replace(/^http:\/\//,'https://'):'';}
+function clean(t){return String(t||'').replace(/^مسلسل\s+/,'');}
+function loading(msg){main.innerHTML='<div class="load"><div class="spin"></div>'+esc(msg||'جارٍ التحميل…')+'</div>';}
+function fail(e,retry){main.innerHTML='<div class="empty err">تعذر الاتصال بمكتبة قرمزي.<br><small>'+esc(e&&e.message)+'</small><br><button class="chip retry" id="rt">↻ إعادة المحاولة</button></div>';document.getElementById('rt').onclick=retry;}
+function store(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function imgTag(u){return '<img loading="lazy" src="'+esc(img(u))+'" onerror="if(!this.dataset.h){this.dataset.h=1;this.src=this.src.replace(\'https://\',\'http://\')}else{this.style.visibility=\'hidden\'}" alt="">';}
+
+function setHeader(t,home){titleEl.innerHTML=home?'قرمزي <small>المسلسلات التركية</small>':esc(t);homeBar.style.display=home?'':'none';}
+function go(view,push){if(push!==false&&stack.length)stack[stack.length-1].y=scrollY;if(push!==false)stack.push(view);render(view);}
+function render(v){window.scrollTo(0,0);if(v.k==='home')home();else if(v.k==='series')series(v.id);else if(v.k==='ep')episode(v.id,v.meta||{});}
+window.kBack=function(){var f=document.querySelector('.frame');if(f){f.remove();return true;}if(stack.length>1){stack.pop();var v=stack[stack.length-1];render(v);var y=v.y||0;setTimeout(function(){scrollTo(0,y);},60);return true;}return false;};
+window.kResume=function(){var v=stack[stack.length-1];if(v&&v.k==='series')markSeen();if(v&&v.k==='home'&&tab==='cont')home();};
+document.getElementById('back').onclick=function(){if(!kBack()){if(window.K)K.close();}};
+
+// ---------- الرئيسية ----------
+var tabs=document.querySelectorAll('.tab');
+tabs.forEach(function(b){b.onclick=function(){tab=b.dataset.t;tabs.forEach(function(x){x.classList.toggle('on',x===b);});qEl.value='';home();};});
+var qt;qEl.addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(home,450);});
+function home(){
+  setHeader('',true);var q=qEl.value.trim();
+  if(q){loading('جارٍ البحث…');api('?q='+encodeURIComponent(q)).then(function(j){grid(j.series||[],'series','لا توجد نتائج لـ «'+q+'»');},function(e){fail(e,home);});return;}
+  if(tab==='cont'){var h=store('k_hist',[]);if(!h.length){main.innerHTML='<div class="empty">لم تشاهد أي حلقة بعد.<br>الحلقات التي تفتحها تظهر هنا لتكمل منها.</div>';return;}
+    grid(h.map(function(x){return{id:x.epid,title:x.title,episode:x.ep,image:x.image};}),'ep','');return;}
+  if(tab==='last'){loading();api('?action=lastep').then(function(j){grid(j.episodes||[],'ep','لا توجد حلقات.');},function(e){fail(e,home);});return;}
+  loading();api('').then(function(j){grid(j.series||[],'series','لا توجد مسلسلات.');},function(e){fail(e,home);});
+}
+function grid(items,kind,emptyMsg){
+  if(!items.length){main.innerHTML='<div class="empty">'+esc(emptyMsg)+'</div>';return;}
+  var shown=0;main.innerHTML='<div class="grid" id="g"></div>';var g=document.getElementById('g');
+  function more(){var part=items.slice(shown,shown+PAGE);shown+=part.length;
+    part.forEach(function(it){var b=document.createElement('button');b.className='card';
+      b.innerHTML=(it.ribbon?'<span class="rib">'+esc(it.ribbon)+'</span>':'')+imgTag(it.image)+'<div class="t">'+esc(clean(it.title))+'</div>'+(it.episode?'<div class="e">'+esc(it.episode)+'</div>':'');
+      b.onclick=function(){if(kind==='series')go({k:'series',id:it.id});else go({k:'ep',id:it.id,meta:{title:clean(it.title),ep:it.episode,image:it.image}});};g.appendChild(b);});
+    var old=document.getElementById('more');if(old)old.remove();
+    if(shown<items.length){var m=document.createElement('button');m.id='more';m.className='chip more';m.textContent='عرض المزيد ('+(items.length-shown)+')';m.onclick=more;main.appendChild(m);}
+  }
+  more();
+}
+
+// ---------- صفحة المسلسل ----------
+var curSeries=null;
+function series(id){
+  setHeader('…');loading();
+  api('series.php?id='+encodeURIComponent(id)).then(function(s){
+    curSeries=s;setHeader(clean(s.title));
+    var eps=(s.episodes||[]).slice();var asc=store('k_asc',true);
+    function sortEps(){eps.sort(function(a,b){return asc?(+a.episode_number)-(+b.episode_number):(+b.episode_number)-(+a.episode_number);});}
+    sortEps();
+    var actors=(s.actors||[]).map(function(a){return a.replace(/[\s،,]+$/,'').trim();}).filter(Boolean);
+    main.innerHTML='<div class="hero">'+imgTag(s.cover)+'<div><h2>'+esc(clean(s.title))+'</h2><p>'+esc(s.story||'')+'</p></div></div>'+
+      (actors.length?'<div class="actors">⭐ '+esc(actors.join(' • '))+'</div>':'')+
+      '<div class="sec"><h3>الحلقات ('+(s.episodes_count||eps.length)+')</h3><button class="chip" id="srt"></button></div><div class="eps" id="eps"></div>';
+    var box=document.getElementById('eps'),srt=document.getElementById('srt');
+    function draw(){srt.textContent=asc?'⇅ من الأولى':'⇅ من الأخيرة';box.innerHTML='';
+      eps.forEach(function(e){var b=document.createElement('button');b.className='ep'+(e.ribbon?' last':'');b.dataset.id=e.id;b.textContent=e.episode_number||'؟';b.title=e.title;
+        b.onclick=function(){go({k:'ep',id:e.id,meta:{title:clean(s.title),ep:'الحلقة '+e.episode_number,image:s.cover,series:s.id}});};box.appendChild(b);});markSeen();}
+    srt.onclick=function(){asc=!asc;save('k_asc',asc);sortEps();draw();};draw();
+    if(!eps.length)box.innerHTML='<div class="empty">لا توجد حلقات بعد.</div>';
+  },function(e){fail(e,function(){series(id);});});
+}
+function markSeen(){var seen=store('k_seen',{});document.querySelectorAll('.ep').forEach(function(b){b.classList.toggle('seen',!!seen[b.dataset.id]);});}
+
+// ---------- صفحة الحلقة والسيرفرات ----------
+function qName(h,w){var s=(w&&h)?Math.min(w,h):h;return s>=2000?'4K':s>=1000?'FHD':s>=700?'HD':'SD';}
+var ICON={'Arab HD':'🎬','estream':'📡','Red HD':'🔴','ok':'🟠','dailymotion':'🔵','express':'☁️'};
+function episode(id,meta){
+  setHeader((meta.title||'')+(meta.ep?' • '+meta.ep:''));loading('جارٍ جلب السيرفرات…');
+  api('ep.php?epid='+encodeURIComponent(id)).then(function(j){
+    var title=clean(j.page_title||j.title||meta.title);setHeader(title);
+    var list=(j.servers||[]).map(function(s,i){return{name:s.name,embed:s.embed_url,i:i,st:'wait'};});
+    main.innerHTML='<div class="sec" style="margin-top:6px"><h3>السيرفرات</h3><span style="color:var(--mut);font-size:12.5px" id="cnt">جارٍ فحص الجودة الفعلية…</span></div><div id="srvs"></div>'+
+      '<div class="note">🔎 الجودة المعروضة هي الجودة الفعلية المقروءة من ملف البث نفسه، وليست اسم السيرفر. السيرفرات ذات علامة 🌐 لا توفّر بثًا مباشرًا فتفتح داخل صفحة السيرفر.</div>';
+    var box=document.getElementById('srvs');
+    function draw(){
+      var best=0;list.forEach(function(s){if(s.st==='ok'&&s.maxH>best)best=s.maxH;});
+      var ord=list.slice().sort(function(a,b){var r=function(s){return s.st==='ok'?0:s.st==='wait'?1:s.st==='web'?2:3;};return r(a)-r(b)||(b.maxH||0)-(a.maxH||0)||a.i-b.i;});
+      box.innerHTML='';var ok=0,wait=0;
+      ord.forEach(function(s){if(s.st==='ok')ok++;if(s.st==='wait')wait++;
+        var b=document.createElement('button');b.className='srv'+(s.st==='dead'?' dead':'');
+        var sub,badge;
+        if(s.st==='wait'){sub='⏳ جارٍ فحص السيرفر…';badge='<span class="b">…</span>';}
+        else if(s.st==='ok'){var hs=s.q.map(function(x){return x.h;});sub=hs.length?('▶ بث مباشر • الجودات المتوفرة: '+hs.join('p / ')+'p'):('▶ بث مباشر • '+(s.type==='mp4'?'ملف MP4':'جودة واحدة')+' — تظهر الدقة عند التشغيل');
+          badge=s.maxH?'<span class="b q'+qName(s.maxH,s.maxW)+(s.maxH===best?' best':'')+'">'+s.maxH+'p '+qName(s.maxH,s.maxW)+'</span>':'<span class="b">▶</span>';}
+        else if(s.st==='web'){sub='🌐 يفتح داخل صفحة السيرفر (لا يوفّر رابطًا مباشرًا)';badge='<span class="b">🌐</span>';}
+        else{sub='❌ السيرفر لا يستجيب الآن، جرّب سيرفرًا آخر';badge='<span class="b">✕</span>';}
+        b.innerHTML='<span class="ico">'+(ICON[s.name]||'🎞️')+'</span><span><div class="n">'+esc(s.name)+'</div><div class="s">'+esc(sub)+'</div></span>'+badge;
+        b.onclick=function(){open(s,title,id,meta);};box.appendChild(b);});
+      var c=document.getElementById('cnt');if(c)c.textContent=wait?'جارٍ فحص الجودة الفعلية…':(ok+' سيرفر مباشر من '+list.length);
+    }
+    function check(s,ref){call('resolve',[s.embed,ref||'']).then(function(t){var r=JSON.parse(t);
+      if(r.multi&&r.multi.length){var at=list.indexOf(s);var subs=r.multi.map(function(u,k){return{name:s.name+' '+(k+1),embed:u,i:s.i+(k+1)/10,st:'wait',ref:r.referer};});list.splice.apply(list,[at,1].concat(subs));draw();subs.forEach(function(x){check(x,x.ref);});return;}
+      if(r.ok){s.st='ok';s.url=r.url;s.ref=r.referer;s.type=r.type;s.q=(r.qualities||[]).sort(function(a,b){return a.h-b.h;});var top=s.q[s.q.length-1];s.maxH=top?top.h:0;s.maxW=top?top.w:0;}
+      else{s.st=r.reason==='web'?'web':'dead';s.err=r.error||'';s.embed=r.embed||s.embed;}
+      draw();},function(){s.st='dead';draw();});}
+    draw();list.slice().forEach(function(s){check(s);});
+    if(!list.length)box.innerHTML='<div class="empty">لا توجد سيرفرات لهذه الحلقة.</div>';
+  },function(e){fail(e,function(){episode(id,meta);});});
+}
+function remember(epid,title,meta){
+  var seen=store('k_seen',{});seen[epid]=Date.now();save('k_seen',seen);
+  var h=store('k_hist',[]).filter(function(x){return x.epid!==epid&&!(meta.series&&x.series===meta.series);});
+  h.unshift({epid:epid,title:title,ep:meta.ep||'',image:meta.image||'',series:meta.series||''});save('k_hist',h.slice(0,40));
+}
+function open(s,title,epid,meta){
+  if(s.st==='wait')return;
+  remember(epid,title,meta);
+  if(s.st==='ok'){if(window.K)K.play(JSON.stringify({url:s.url,referer:s.ref||'',type:s.type,title:title,server:s.name,epid:epid}));return;}
+  var f=document.createElement('div');f.className='frame';
+  f.innerHTML='<div class="bar"><button class="ib" id="fx">✕</button><span>'+esc(title+' • '+s.name)+'</span></div><iframe allowfullscreen allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" src="'+esc(s.embed.indexOf('//')===0?'https:'+s.embed:s.embed)+'"></iframe>';
+  document.body.appendChild(f);document.getElementById('fx').onclick=function(){f.remove();};
+}
+go({k:'home'});
+})();
+</script>
+</body>
+</html>

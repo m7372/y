@@ -1,0 +1,17 @@
+{
+  "name": "alameeere-tv-legacy",
+  "private": true,
+  "description": "يحوّل صفحات الموقع لنسخة تعمل على متصفحات الرسيفرات القديمة (أندرويد 5/6)",
+  "scripts": { "build": "node build.js" },
+  "dependencies": {
+    "@babel/core": "7.26.0",
+    "@babel/preset-env": "7.26.0",
+    "acorn": "8.14.0",
+    "abortcontroller-polyfill": "1.7.8",
+    "core-js-bundle": "3.39.0",
+    "intersection-observer": "0.12.2",
+    "regenerator-runtime": "0.14.1",
+    "url-search-params-polyfill": "8.2.5",
+    "whatwg-fetch": "3.6.20"
+  }
+}

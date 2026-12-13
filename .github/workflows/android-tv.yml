@@ -1,0 +1,48 @@
+name: Alameeere TV APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'android/**'
+      - 'docs/**'
+      - '!docs/data/**'
+      - '.github/workflows/android-tv.yml'
+permissions:
+  contents: write
+concurrency:
+  group: android-tv
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: نسخة متوافقة مع الرسيفرات القديمة
+        working-directory: android/legacy
+        run: npm ci --no-audit --no-fund && node build.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        working-directory: android
+        run: gradle lintDebug assembleDebug
+      - name: Prepare release
+        run: |
+          echo "VC=$((1000 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+          cp android/app/build/outputs/apk/debug/app-debug.apk Alameeere-TV.apk
+      - name: Publish release for in-app updates
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv${{ env.VC }}
+          name: Alameeere TV 1.0.${{ github.run_number }}
+          body: ${{ github.event.head_commit.message }}
+          files: Alameeere-TV.apk
+          make_latest: true

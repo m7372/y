@@ -1,0 +1,7 @@
+.gradle/
+build/
+app/build/
+local.properties
+legacy/node_modules/
+app/src/main/assets/legacy/
+app/src/main/assets/tv/poly.js
