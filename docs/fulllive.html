@@ -59,11 +59,11 @@ function _cKey(u){ return String(u).replace(/password=[^&]*/,'p'); }
 async function cacheGet(k){ try{ const db=await _idb(); return await new Promise(r=>{ const q=db.transaction('c').objectStore('c').get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch{ return null; } }
 async function cachePut(k,v){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').put({t:Date.now(),d:v},k); }catch{} }
 async function cacheClear(){ try{ const db=await _idb(); db.transaction('c','readwrite').objectStore('c').clear(); }catch{} }
-async function cachedGet(url){
+async function cachedGet(url, opt){
   const k=_cKey(url); const hit=await cacheGet(k);
   if(hit && Date.now()-hit.t < CACHE_TTL && hit.d && (!Array.isArray(hit.d) || hit.d.length)) return {data:hit.d, cached:true};
   try{
-    const r=await axios.get(url);
+    const r=await axios.get(url, opt);
     if(r && r.data && (typeof r.data==='object')) cachePut(k,r.data);
     return r;
   }catch(e){ if(hit && hit.d) return {data:hit.d, cached:true}; throw e; }
@@ -2250,9 +2250,16 @@ async function loadPlaylist(dns, user, pass, label){
     const irP = axios.get(api).catch(e => ({error:e}));
     const getSec = async (key, act, catAct) => {
       if(useStatic){
-        try{ const r = await cachedGet(`data/${key}.json?v=${FL_DATA_VER}`); const x = expandData(r.data); if(x.items.length) return x; }catch(e){}
+        // ملف البيانات الجاهز: بدون مهلة 45 ثانية (الإنترنت البطيء كان يقطعه في النص) مع نسبة التحميل، ومحاولتين قبل اللجوء للسيرفر
+        const tile = key === 'live' ? null : key;
+        const onDownloadProgress = e => { if(!tile) return; const tot = e.total || (key==='movies' ? 1125000 : 360000); const pc = Math.min(99, Math.round(e.loaded*100/tot)); setTile(tile, null, 'جارِ التحميل... ' + pc + '%'); animBar(tile, 30 + pc*0.7, 200); };
+        for(let t = 0; t < 2; t++){
+          try{ const r = await cachedGet(`data/${key}.json?v=${FL_DATA_VER}`, {timeout: 0, onDownloadProgress}); const x = expandData(r.data); if(x.items.length) return x; }catch(e){}
+          if(tile) setTile(tile, null, 'إعادة المحاولة...');
+        }
       }
-      const [lr, lc] = await Promise.allSettled([cachedGet(api + '&action=' + act), cachedGet(api + '&action=' + catAct)]);
+      const big = {timeout: 180000};
+      const [lr, lc] = await Promise.allSettled([cachedGet(api + '&action=' + act, big), cachedGet(api + '&action=' + catAct)]);
       return { items: lr.status==='fulfilled' && Array.isArray(lr.value.data) ? lr.value.data : [], cats: lc.status==='fulfilled' && Array.isArray(lc.value.data) ? lc.value.data : [] };
     };
     const liveP = getSec('live','get_live_streams','get_live_categories').then(x => {
